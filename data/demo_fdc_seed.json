@@ -1,0 +1,403 @@
+{
+  "_fixture_notice": "TEST FIXTURE ONLY - plan demo brands for Manikanta engine development. Replaced by Manasa's data/indian_fdc_map.json (100 brands) when it lands. Compositions per 03-clinical-demo.md audit; frequencies marked assumption must be verified per patient. Brand+strength variants for demo brands added 23 Dec 2026 (reaudit-01 P1-2); generic strength-strip parsing lives in src/normalization/fdc.py.",
+  "_source": "docs/avishkaar-v2/MASTER_PLAN_V2.md + ladip-avishkaar-v2-audits/03-clinical-demo.md",
+  "brands": {
+    "Acitrom": {
+      "default_frequency_per_day": 1,
+      "note": "Strength unspecified (1/2/3/4mg exist) - verify strip. NOT warfarin. Not US-FDA-approved.",
+      "salts": [
+        {
+          "atc": "B01AA07",
+          "classes": [
+            "coumarin_vka",
+            "anticoagulant",
+            "nti_high_alert",
+            "lab_dependent_inr"
+          ],
+          "dose_mg": null,
+          "inn": "acenocoumarol",
+          "usan": "acenocoumarol"
+        }
+      ]
+    },
+    "Atorva 20": {
+      "default_frequency_per_day": 1,
+      "salts": [
+        {
+          "atc": "C10AA05",
+          "classes": [
+            "statin"
+          ],
+          "dose_mg": 20,
+          "inn": "atorvastatin",
+          "usan": "atorvastatin"
+        }
+      ]
+    },
+    "Combiflam": {
+      "default_frequency_per_day": 3,
+      "frequency_is_assumption": true,
+      "salts": [
+        {
+          "atc": "M01AE01",
+          "classes": [
+            "nsaid",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 400,
+          "inn": "ibuprofen",
+          "usan": "ibuprofen"
+        },
+        {
+          "atc": "N02BE01",
+          "classes": [
+            "analgesic_antipyretic",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 325,
+          "inn": "paracetamol",
+          "usan": "acetaminophen"
+        }
+      ]
+    },
+    "Dolo-650": {
+      "default_frequency_per_day": 3,
+      "frequency_is_assumption": true,
+      "salts": [
+        {
+          "atc": "N02BE01",
+          "classes": [
+            "analgesic_antipyretic",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 650,
+          "inn": "paracetamol",
+          "usan": "acetaminophen"
+        }
+      ]
+    },
+    "Ecosprin 75": {
+      "default_frequency_per_day": 1,
+      "note": "DDInter name: acetylsalicylic acid. Indication (secondary prevention) to be stated on patient card.",
+      "salts": [
+        {
+          "atc": "B01AC06",
+          "classes": [
+            "antiplatelet",
+            "salicylate"
+          ],
+          "dose_mg": 75,
+          "inn": "aspirin",
+          "usan": "acetylsalicylic acid"
+        }
+      ]
+    },
+    "Ecosprin-AV": {
+      "default_frequency_per_day": 1,
+      "note": "Strength unspecified (75/10, 150/10, 75/20 exist) - verify strip.",
+      "salts": [
+        {
+          "atc": "B01AC06",
+          "classes": [
+            "antiplatelet",
+            "salicylate"
+          ],
+          "dose_mg": null,
+          "inn": "aspirin",
+          "usan": "acetylsalicylic acid"
+        },
+        {
+          "atc": "C10AA05",
+          "classes": [
+            "statin"
+          ],
+          "dose_mg": null,
+          "inn": "atorvastatin",
+          "usan": "atorvastatin"
+        }
+      ]
+    },
+    "Ecosprin-AV 75": {
+      "default_frequency_per_day": 1,
+      "note": "Aspirin 75mg stated; atorvastatin strength not stated by 'Ecosprin-AV 75' alone (75/10 and 75/20 exist) - verify strip.",
+      "salts": [
+        {
+          "atc": "B01AC06",
+          "classes": [
+            "antiplatelet",
+            "salicylate"
+          ],
+          "dose_mg": 75,
+          "inn": "aspirin",
+          "usan": "acetylsalicylic acid"
+        },
+        {
+          "atc": "C10AA05",
+          "classes": [
+            "statin"
+          ],
+          "dose_mg": null,
+          "inn": "atorvastatin",
+          "usan": "atorvastatin"
+        }
+      ]
+    },
+    "Glycomet-GP 1": {
+      "default_frequency_per_day": 1,
+      "note": "glimepiride 1mg + metformin 500mg PR, OD with breakfast.",
+      "salts": [
+        {
+          "atc": "A10BB12",
+          "classes": [
+            "sulfonylurea",
+            "antidiabetic",
+            "hypoglycaemia_risk"
+          ],
+          "dose_mg": 1,
+          "inn": "glimepiride",
+          "usan": "glimepiride"
+        },
+        {
+          "atc": "A10BA02",
+          "classes": [
+            "biguanide",
+            "antidiabetic",
+            "lab_dependent_egfr"
+          ],
+          "dose_mg": 500,
+          "inn": "metformin",
+          "usan": "metformin"
+        }
+      ]
+    },
+    "Meftal-Spas": {
+      "default_frequency_per_day": 3,
+      "frequency_is_assumption": true,
+      "salts": [
+        {
+          "atc": "M01AG01",
+          "classes": [
+            "nsaid",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 250,
+          "inn": "mefenamic acid",
+          "usan": "mefenamic acid"
+        },
+        {
+          "atc": "A03AA07",
+          "classes": [
+            "anticholinergic",
+            "antispasmodic"
+          ],
+          "dose_mg": 10,
+          "inn": "dicyclomine",
+          "usan": "dicyclomine"
+        }
+      ]
+    },
+    "Shelcal-500": {
+      "default_frequency_per_day": 1,
+      "note": "1250mg calcium carbonate = 500mg elemental calcium + vitamin D3 250 IU",
+      "salts": [
+        {
+          "atc": "A12AA04",
+          "classes": [
+            "calcium_supplement"
+          ],
+          "dose_mg": 1250,
+          "inn": "calcium carbonate",
+          "usan": "calcium carbonate"
+        },
+        {
+          "atc": "A11CC05",
+          "classes": [
+            "vitamin_d"
+          ],
+          "dose_iu": 250,
+          "dose_mg": null,
+          "inn": "cholecalciferol",
+          "usan": "cholecalciferol"
+        }
+      ]
+    },
+    "Telma-H": {
+      "default_frequency_per_day": 1,
+      "note": "40/12.5 strength stated explicitly (80/12.5 also exists)",
+      "salts": [
+        {
+          "atc": "C09CA07",
+          "classes": [
+            "arb",
+            "antihypertensive"
+          ],
+          "dose_mg": 40,
+          "inn": "telmisartan",
+          "usan": "telmisartan"
+        },
+        {
+          "atc": "C03AA03",
+          "classes": [
+            "thiazide_diuretic",
+            "diuretic",
+            "antihypertensive"
+          ],
+          "dose_mg": 12.5,
+          "inn": "hydrochlorothiazide",
+          "usan": "hydrochlorothiazide"
+        }
+      ]
+    },
+    "Telma-H 40": {
+      "default_frequency_per_day": 1,
+      "note": "Telmisartan 40mg + hydrochlorothiazide 12.5mg (printed strength parsed explicitly).",
+      "salts": [
+        {
+          "atc": "C09CA07",
+          "classes": [
+            "arb",
+            "antihypertensive"
+          ],
+          "dose_mg": 40,
+          "inn": "telmisartan",
+          "usan": "telmisartan"
+        },
+        {
+          "atc": "C03AA03",
+          "classes": [
+            "thiazide_diuretic",
+            "diuretic",
+            "antihypertensive"
+          ],
+          "dose_mg": 12.5,
+          "inn": "hydrochlorothiazide",
+          "usan": "hydrochlorothiazide"
+        }
+      ]
+    },
+    "Telma-H 80": {
+      "default_frequency_per_day": 1,
+      "note": "Telmisartan 80mg + hydrochlorothiazide 12.5mg (printed strength parsed explicitly).",
+      "salts": [
+        {
+          "atc": "C09CA07",
+          "classes": [
+            "arb",
+            "antihypertensive"
+          ],
+          "dose_mg": 80,
+          "inn": "telmisartan",
+          "usan": "telmisartan"
+        },
+        {
+          "atc": "C03AA03",
+          "classes": [
+            "thiazide_diuretic",
+            "diuretic",
+            "antihypertensive"
+          ],
+          "dose_mg": 12.5,
+          "inn": "hydrochlorothiazide",
+          "usan": "hydrochlorothiazide"
+        }
+      ]
+    },
+    "Voveran": {
+      "default_frequency_per_day": 2,
+      "frequency_is_assumption": true,
+      "note": "Strength/formulation unspecified - verify strip. NOT ibuprofen.",
+      "salts": [
+        {
+          "atc": "M01AB05",
+          "classes": [
+            "nsaid",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": null,
+          "inn": "diclofenac",
+          "usan": "diclofenac"
+        }
+      ]
+    },
+    "Zerodol": {
+      "default_frequency_per_day": 2,
+      "frequency_is_assumption": true,
+      "note": "Aceclofenac 100mg alone (no paracetamol). Not Zerodol-P/SP.",
+      "salts": [
+        {
+          "atc": "M01AB16",
+          "classes": [
+            "nsaid",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 100,
+          "inn": "aceclofenac",
+          "usan": "aceclofenac"
+        }
+      ]
+    },
+    "Zerodol-P": {
+      "default_frequency_per_day": 3,
+      "frequency_is_assumption": true,
+      "note": "Aceclofenac not US-FDA-approved: exact openFDA counts may be zero/tiny; class-level corroboration only. Zerodol-SP (with serratiopeptidase) is a different strip.",
+      "salts": [
+        {
+          "atc": "M01AB16",
+          "classes": [
+            "nsaid",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 100,
+          "inn": "aceclofenac",
+          "usan": "aceclofenac"
+        },
+        {
+          "atc": "N02BE01",
+          "classes": [
+            "analgesic_antipyretic",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 325,
+          "inn": "paracetamol",
+          "usan": "acetaminophen"
+        }
+      ]
+    },
+    "Zerodol-SP": {
+      "default_frequency_per_day": 3,
+      "frequency_is_assumption": true,
+      "note": "Aceclofenac 100mg + paracetamol 325mg + serratiopeptidase 15mg. DISTINCT from Zerodol-P; serratiopeptidase has no DDInter row in loaded vocabulary, so its pairs are UNASSESSED coverage gaps.",
+      "salts": [
+        {
+          "atc": "M01AB16",
+          "classes": [
+            "nsaid",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 100,
+          "inn": "aceclofenac",
+          "usan": "aceclofenac"
+        },
+        {
+          "atc": "N02BE01",
+          "classes": [
+            "analgesic_antipyretic",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 325,
+          "inn": "paracetamol",
+          "usan": "acetaminophen"
+        },
+        {
+          "atc": null,
+          "classes": [
+            "proteolytic_enzyme"
+          ],
+          "dose_mg": 15,
+          "inn": "serratiopeptidase",
+          "usan": "serratiopeptidase"
+        }
+      ]
+    }
+  }
+}

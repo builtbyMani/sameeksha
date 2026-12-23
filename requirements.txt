@@ -1,0 +1,34 @@
+# LADIP runtime dependencies — coherent tested ranges with upper bounds
+# (audit-02 P1-8). Dev/test deps live in requirements-dev.txt; do not
+# install pytest/httpx into a production image.
+# Verify after any change: clean venv install + `pip check` + full pytest.
+fastapi>=0.110,<1.0
+uvicorn>=0.28,<1.0
+pydantic>=2.5,<3.0
+python-multipart>=0.0.9,<1.0
+python-dotenv>=1.0,<2.0
+requests>=2.31,<3.0
+# Strip-scan OCR (v2 demo path): fully offline. Tested 23 Dec 2026 with
+# rapidocr-onnxruntime 1.4.4 / onnxruntime 1.32 / rapidfuzz 4.0.1 /
+# opencv 5.1 (audit-03 P2-7: pin what was tested, onnxruntime explicit).
+# Headless OpenCV avoids GUI system libraries — do NOT also install
+# opencv-python (GUI): same cv2 namespace, cannot co-install cleanly.
+rapidocr-onnxruntime>=1.4,<1.5
+onnxruntime>=1.17,<2.0
+rapidfuzz>=4.0,<5.0
+opencv-python-headless>=4.8,<6.0
+# Data / stats (pandas>=2.2.2 for numpy 2.x compatibility)
+pandas>=2.2.2,<4.0
+numpy>=1.26,<3.0
+scipy>=1.10,<2.0
+statsmodels>=0.14,<1.0
+# Legacy Streamlit/OCR surface (quarantined; v2 demo path needs none of
+# these). google-generativeai is the deprecated SDK name and the Gemini
+# path is disabled in config (no PHI to external LLMs); remove both when
+# the legacy report parser is retired.
+streamlit>=1.35,<2.0
+plotly>=5.20,<7.0
+pytesseract>=0.3.10,<1.0
+Pillow>=10.0,<13.0
+pymupdf>=1.24,<3.0
+google-generativeai>=0.7,<1.0

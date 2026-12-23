@@ -1,0 +1,2324 @@
+{
+  "status": "ok",
+  "generated_at": "2026-12-22T19:27:58+00:00",
+  "source": "openFDA drug/event totals-only queries (limit=1)",
+  "faers_total_reports": 21054159,
+  "faers_last_updated": "2026-10-28",
+  "queries_made_this_run": 0,
+  "queries_from_cache": 89,
+  "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required.",
+  "method": {
+    "prr_ror": "2x2 from marginals; Haldane-Anscombe +0.5 flagged on zero cells; a=0 => ror null, not interpretable",
+    "omega": "Noren et al. 2008 eq.16 additive-baseline odds; Omega=log2((n111+0.5)/(E111+0.5)); Omega_025 from Gamma(n111+0.5, E111+0.5); 2-drug+event only, no 3-drug Omega",
+    "drug_field": "patient.drug.openfda.generic_name.exact with salt-variant OR clauses recorded per exposure",
+    "event_field": "patient.reaction.reactionmeddrapt.exact",
+    "http_404_means": "zero matches (openFDA semantics), recorded as total=0 with status_code=404"
+  },
+  "omega_legs": [
+    {
+      "id": "triple_whammy_arb_leg",
+      "context": "Triple Whammy corroboration leg (ARB + NSAID); triad itself is a mechanistic rule, not an Omega claim.",
+      "drug1": {
+        "key": "telmisartan",
+        "label": "Telmisartan",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "TELMISARTAN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\"",
+        "note": null
+      },
+      "drug2": {
+        "key": "nsaid_class_proxy",
+        "label": "NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed)",
+        "kind": "class_proxy",
+        "generic_names": [
+          "IBUPROFEN",
+          "DICLOFENAC",
+          "DICLOFENAC SODIUM",
+          "DICLOFENAC POTASSIUM",
+          "NAPROXEN",
+          "NAPROXEN SODIUM"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+        "note": "Class-level corroboration only. Aceclofenac is not FDA-approved/marketed in the US, so exact-molecule FAERS cannot corroborate the Zerodol-P leg; this proxy must be badged as class-level."
+      },
+      "event_pt": "Acute kidney injury",
+      "class_proxy_involved": true,
+      "cells": {
+        "n111": 86,
+        "n110": 1094,
+        "n101": 619,
+        "n100": 16464,
+        "n011": 11411,
+        "n010": 520704,
+        "n001": 141072,
+        "n000": 20362709
+      },
+      "strata": {
+        "n11_": 1180,
+        "n10_": 17083,
+        "n01_": 532115,
+        "n00_": 20503781
+      },
+      "n_total": 21054159,
+      "f11": 0.07288135593220339,
+      "f10": 0.036234853362992446,
+      "f01": 0.02144461253676367,
+      "f00": 0.006880291981269211,
+      "g11": 0.049956864181050165,
+      "expected_n111": 58.949099733639194,
+      "omega": 0.5410451700391279,
+      "omega_025": 0.21986929146552267,
+      "omega_975": 0.8296564967612455,
+      "omega_signal": true,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 18263,
+        "n_drug2": 533295,
+        "n_event": 153188,
+        "n_drug1_drug2": 1180,
+        "n_drug1_event": 705,
+        "n_drug2_event": 11497,
+        "n_drug1_drug2_event": 86
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "triple_whammy_diuretic_leg",
+      "context": "Triple Whammy corroboration leg (diuretic + NSAID); triad itself is a mechanistic rule, not an Omega claim.",
+      "drug1": {
+        "key": "hydrochlorothiazide",
+        "label": "Hydrochlorothiazide",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "HYDROCHLOROTHIAZIDE"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\"",
+        "note": null
+      },
+      "drug2": {
+        "key": "nsaid_class_proxy",
+        "label": "NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed)",
+        "kind": "class_proxy",
+        "generic_names": [
+          "IBUPROFEN",
+          "DICLOFENAC",
+          "DICLOFENAC SODIUM",
+          "DICLOFENAC POTASSIUM",
+          "NAPROXEN",
+          "NAPROXEN SODIUM"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+        "note": "Class-level corroboration only. Aceclofenac is not FDA-approved/marketed in the US, so exact-molecule FAERS cannot corroborate the Zerodol-P leg; this proxy must be badged as class-level."
+      },
+      "event_pt": "Acute kidney injury",
+      "class_proxy_involved": true,
+      "cells": {
+        "n111": 1177,
+        "n110": 13057,
+        "n101": 3977,
+        "n100": 128116,
+        "n011": 10320,
+        "n010": 508741,
+        "n001": 137714,
+        "n000": 20251057
+      },
+      "strata": {
+        "n11_": 14234,
+        "n10_": 132093,
+        "n01_": 519061,
+        "n00_": 20388771
+      },
+      "n_total": 21054159,
+      "f11": 0.08268933539412673,
+      "f10": 0.03010757572316474,
+      "f01": 0.01988205625157737,
+      "f00": 0.006754404176691179,
+      "g11": 0.04262906185446402,
+      "expected_n111": 606.7820664364409,
+      "omega": 0.955288388938109,
+      "omega_025": 0.8716752770114936,
+      "omega_975": 1.036515333231216,
+      "omega_signal": true,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 146327,
+        "n_drug2": 533295,
+        "n_event": 153188,
+        "n_drug1_drug2": 14234,
+        "n_drug1_event": 5154,
+        "n_drug2_event": 11497,
+        "n_drug1_drug2_event": 1177
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "telmisartan_ibuprofen_aki",
+      "context": "Exact US-molecule version of the ARB leg (Combiflam ingredient).",
+      "drug1": {
+        "key": "telmisartan",
+        "label": "Telmisartan",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "TELMISARTAN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\"",
+        "note": null
+      },
+      "drug2": {
+        "key": "ibuprofen",
+        "label": "Ibuprofen",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "IBUPROFEN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+        "note": null
+      },
+      "event_pt": "Acute kidney injury",
+      "class_proxy_involved": false,
+      "cells": {
+        "n111": 55,
+        "n110": 557,
+        "n101": 650,
+        "n100": 17001,
+        "n011": 7188,
+        "n010": 265647,
+        "n001": 145295,
+        "n000": 20617766
+      },
+      "strata": {
+        "n11_": 612,
+        "n10_": 17651,
+        "n01_": 272835,
+        "n00_": 20763061
+      },
+      "n_total": 21054159,
+      "f11": 0.08986928104575163,
+      "f10": 0.036825109058976825,
+      "f01": 0.026345593490571223,
+      "f00": 0.006997763961681757,
+      "g11": 0.05503873245228852,
+      "expected_n111": 33.683704260800575,
+      "omega": 0.6991790307060529,
+      "omega_025": 0.2925225106619254,
+      "omega_975": 1.0550044160584626,
+      "omega_signal": true,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 18263,
+        "n_drug2": 273447,
+        "n_event": 153188,
+        "n_drug1_drug2": 612,
+        "n_drug1_event": 705,
+        "n_drug2_event": 7243,
+        "n_drug1_drug2_event": 55
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "hydrochlorothiazide_ibuprofen_aki",
+      "context": "Exact US-molecule version of the diuretic leg (Combiflam ingredient).",
+      "drug1": {
+        "key": "hydrochlorothiazide",
+        "label": "Hydrochlorothiazide",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "HYDROCHLOROTHIAZIDE"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\"",
+        "note": null
+      },
+      "drug2": {
+        "key": "ibuprofen",
+        "label": "Ibuprofen",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "IBUPROFEN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+        "note": null
+      },
+      "event_pt": "Acute kidney injury",
+      "class_proxy_involved": false,
+      "cells": {
+        "n111": 713,
+        "n110": 6512,
+        "n101": 4441,
+        "n100": 134661,
+        "n011": 6530,
+        "n010": 259692,
+        "n001": 141504,
+        "n000": 20500106
+      },
+      "strata": {
+        "n11_": 7225,
+        "n10_": 139102,
+        "n01_": 266222,
+        "n00_": 20641610
+      },
+      "n_total": 21054159,
+      "f11": 0.09868512110726643,
+      "f10": 0.03192621241966327,
+      "f01": 0.024528401108849004,
+      "f00": 0.006855279215138742,
+      "g11": 0.04872586325377981,
+      "expected_n111": 352.0443620085591,
+      "omega": 1.0171086209191196,
+      "omega_025": 0.9092444756175632,
+      "omega_975": 1.1210343226327093,
+      "omega_signal": true,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 146327,
+        "n_drug2": 273447,
+        "n_event": 153188,
+        "n_drug1_drug2": 7225,
+        "n_drug1_event": 5154,
+        "n_drug2_event": 7243,
+        "n_drug1_drug2_event": 713
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "aspirin_nsaid_gi_haemorrhage",
+      "context": "Ecosprin + NSAID GI-bleed leg, class-level NSAID corroboration.",
+      "drug1": {
+        "key": "aspirin",
+        "label": "Aspirin (acetylsalicylic acid)",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "ASPIRIN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\"",
+        "note": "openFDA generic_name uses the USAN 'ASPIRIN'; 'ACETYLSALICYLIC ACID' (the DDInter name) is measured in presence_measurements and must not be queried as a generic_name."
+      },
+      "drug2": {
+        "key": "nsaid_class_proxy",
+        "label": "NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed)",
+        "kind": "class_proxy",
+        "generic_names": [
+          "IBUPROFEN",
+          "DICLOFENAC",
+          "DICLOFENAC SODIUM",
+          "DICLOFENAC POTASSIUM",
+          "NAPROXEN",
+          "NAPROXEN SODIUM"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+        "note": "Class-level corroboration only. Aceclofenac is not FDA-approved/marketed in the US, so exact-molecule FAERS cannot corroborate the Zerodol-P leg; this proxy must be badged as class-level."
+      },
+      "event_pt": "Gastrointestinal haemorrhage",
+      "class_proxy_involved": true,
+      "cells": {
+        "n111": 849,
+        "n110": 40996,
+        "n101": 12800,
+        "n100": 487367,
+        "n011": 4093,
+        "n010": 487357,
+        "n001": 65934,
+        "n000": 19954763
+      },
+      "strata": {
+        "n11_": 41845,
+        "n10_": 500167,
+        "n01_": 491450,
+        "n00_": 20020697
+      },
+      "n_total": 21054159,
+      "f11": 0.020289162384992232,
+      "f10": 0.025591452454880072,
+      "f01": 0.008328415912096857,
+      "f00": 0.003293291936839162,
+      "g11": 0.030404350494523502,
+      "expected_n111": 1272.270046443336,
+      "omega": -0.5832859360626133,
+      "omega_025": -0.6819833205783228,
+      "omega_975": -0.48789629769334636,
+      "omega_signal": false,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 542012,
+        "n_drug2": 533295,
+        "n_event": 83676,
+        "n_drug1_drug2": 41845,
+        "n_drug1_event": 13649,
+        "n_drug2_event": 4942,
+        "n_drug1_drug2_event": 849
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "aspirin_ibuprofen_gi_haemorrhage",
+      "context": "Exact-molecule aspirin + ibuprofen GI-bleed leg.",
+      "drug1": {
+        "key": "aspirin",
+        "label": "Aspirin (acetylsalicylic acid)",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "ASPIRIN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\"",
+        "note": "openFDA generic_name uses the USAN 'ASPIRIN'; 'ACETYLSALICYLIC ACID' (the DDInter name) is measured in presence_measurements and must not be queried as a generic_name."
+      },
+      "drug2": {
+        "key": "ibuprofen",
+        "label": "Ibuprofen",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "IBUPROFEN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+        "note": null
+      },
+      "event_pt": "Gastrointestinal haemorrhage",
+      "class_proxy_involved": false,
+      "cells": {
+        "n111": 426,
+        "n110": 22057,
+        "n101": 13223,
+        "n100": 506306,
+        "n011": 2260,
+        "n010": 248704,
+        "n001": 67767,
+        "n000": 20193416
+      },
+      "strata": {
+        "n11_": 22483,
+        "n10_": 519529,
+        "n01_": 250964,
+        "n00_": 20261183
+      },
+      "n_total": 21054159,
+      "f11": 0.018947649335053152,
+      "f10": 0.025451899701460362,
+      "f01": 0.009005275657066353,
+      "f00": 0.0033446714340421286,
+      "g11": 0.030864850505731733,
+      "expected_n111": 693.9344339203666,
+      "omega": -0.7032927448541549,
+      "omega_025": -0.8435855122559633,
+      "omega_975": -0.5695901449223566,
+      "omega_signal": false,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 542012,
+        "n_drug2": 273447,
+        "n_event": 83676,
+        "n_drug1_drug2": 22483,
+        "n_drug1_event": 13649,
+        "n_drug2_event": 2686,
+        "n_drug1_drug2_event": 426
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "digoxin_amiodarone_bradycardia",
+      "context": "Sandbox pair candidate; named PT, not a generic interaction claim.",
+      "drug1": {
+        "key": "digoxin",
+        "label": "Digoxin",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "DIGOXIN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\"",
+        "note": null
+      },
+      "drug2": {
+        "key": "amiodarone",
+        "label": "Amiodarone",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "AMIODARONE",
+          "AMIODARONE HYDROCHLORIDE"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+        "note": null
+      },
+      "event_pt": "Bradycardia",
+      "class_proxy_involved": false,
+      "cells": {
+        "n111": 51,
+        "n110": 704,
+        "n101": 2487,
+        "n100": 68622,
+        "n011": 218,
+        "n010": 10397,
+        "n001": 50318,
+        "n000": 20921362
+      },
+      "strata": {
+        "n11_": 755,
+        "n10_": 71109,
+        "n01_": 10615,
+        "n00_": 20971680
+      },
+      "n_total": 21054159,
+      "f11": 0.06754966887417219,
+      "f10": 0.03497447580475045,
+      "f01": 0.020536975977390483,
+      "f00": 0.0023993309072043822,
+      "g11": 0.05195702750560416,
+      "expected_n111": 39.22755576673114,
+      "omega": 0.37443239778478543,
+      "omega_025": -0.04887210242857875,
+      "omega_975": 0.7429396408852922,
+      "omega_signal": false,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 71864,
+        "n_drug2": 11370,
+        "n_event": 53074,
+        "n_drug1_drug2": 755,
+        "n_drug1_event": 2538,
+        "n_drug2_event": 269,
+        "n_drug1_drug2_event": 51
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "digoxin_amiodarone_drug_interaction",
+      "context": "Sandbox pair candidate against the MedDRA 'Drug interaction' PT.",
+      "drug1": {
+        "key": "digoxin",
+        "label": "Digoxin",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "DIGOXIN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\"",
+        "note": null
+      },
+      "drug2": {
+        "key": "amiodarone",
+        "label": "Amiodarone",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "AMIODARONE",
+          "AMIODARONE HYDROCHLORIDE"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+        "note": null
+      },
+      "event_pt": "Drug interaction",
+      "class_proxy_involved": false,
+      "cells": {
+        "n111": 44,
+        "n110": 711,
+        "n101": 2846,
+        "n100": 68263,
+        "n011": 438,
+        "n010": 10177,
+        "n001": 155468,
+        "n000": 20816212
+      },
+      "strata": {
+        "n11_": 755,
+        "n10_": 71109,
+        "n01_": 10615,
+        "n00_": 20971680
+      },
+      "n_total": 21054159,
+      "f11": 0.05827814569536424,
+      "f10": 0.0400230631846883,
+      "f01": 0.041262364578426754,
+      "f00": 0.007413235372654933,
+      "g11": 0.07172012304722652,
+      "expected_n111": 54.14869290065602,
+      "omega": -0.29638165353647633,
+      "omega_025": -0.7543409827255985,
+      "omega_975": 0.09811497163075195,
+      "omega_signal": false,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 71864,
+        "n_drug2": 11370,
+        "n_event": 158796,
+        "n_drug1_drug2": 755,
+        "n_drug1_event": 2890,
+        "n_drug2_event": 482,
+        "n_drug1_drug2_event": 44
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "warfarin_aspirin_gi_haemorrhage",
+      "context": "Measured sandbox candidate: warfarin + acetylsalicylic acid (aspirin in openFDA).",
+      "drug1": {
+        "key": "warfarin",
+        "label": "Warfarin",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "WARFARIN",
+          "WARFARIN SODIUM"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\")",
+        "note": null
+      },
+      "drug2": {
+        "key": "aspirin",
+        "label": "Aspirin (acetylsalicylic acid)",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "ASPIRIN"
+        ],
+        "clause": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\"",
+        "note": "openFDA generic_name uses the USAN 'ASPIRIN'; 'ACETYLSALICYLIC ACID' (the DDInter name) is measured in presence_measurements and must not be queried as a generic_name."
+      },
+      "event_pt": "Gastrointestinal haemorrhage",
+      "class_proxy_involved": false,
+      "cells": {
+        "n111": 618,
+        "n110": 12944,
+        "n101": 2672,
+        "n100": 111970,
+        "n011": 13031,
+        "n010": 515419,
+        "n001": 67355,
+        "n000": 20330150
+      },
+      "strata": {
+        "n11_": 13562,
+        "n10_": 114642,
+        "n01_": 528450,
+        "n00_": 20397505
+      },
+      "n_total": 21054159,
+      "f11": 0.045568500221206315,
+      "f10": 0.023307339369515536,
+      "f01": 0.024658908127542813,
+      "f00": 0.003302119548444773,
+      "g11": 0.04382423032513083,
+      "expected_n111": 594.3442116694243,
+      "omega": 0.056261715824419134,
+      "omega_025": -0.05975323661835649,
+      "omega_975": 0.16773305857073229,
+      "omega_signal": false,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 128204,
+        "n_drug2": 542012,
+        "n_event": 83676,
+        "n_drug1_drug2": 13562,
+        "n_drug1_event": 3290,
+        "n_drug2_event": 13649,
+        "n_drug1_drug2_event": 618
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "id": "warfarin_nsaid_gi_haemorrhage",
+      "context": "Triple-bleed corroboration leg (VKA class proxy is warfarin; acenocoumarol is non-US).",
+      "drug1": {
+        "key": "warfarin",
+        "label": "Warfarin",
+        "kind": "exact_molecule",
+        "generic_names": [
+          "WARFARIN",
+          "WARFARIN SODIUM"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\")",
+        "note": null
+      },
+      "drug2": {
+        "key": "nsaid_class_proxy",
+        "label": "NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed)",
+        "kind": "class_proxy",
+        "generic_names": [
+          "IBUPROFEN",
+          "DICLOFENAC",
+          "DICLOFENAC SODIUM",
+          "DICLOFENAC POTASSIUM",
+          "NAPROXEN",
+          "NAPROXEN SODIUM"
+        ],
+        "clause": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+        "note": "Class-level corroboration only. Aceclofenac is not FDA-approved/marketed in the US, so exact-molecule FAERS cannot corroborate the Zerodol-P leg; this proxy must be badged as class-level."
+      },
+      "event_pt": "Gastrointestinal haemorrhage",
+      "class_proxy_involved": true,
+      "cells": {
+        "n111": 158,
+        "n110": 3576,
+        "n101": 3132,
+        "n100": 121338,
+        "n011": 4784,
+        "n010": 524777,
+        "n001": 75602,
+        "n000": 20320792
+      },
+      "strata": {
+        "n11_": 3734,
+        "n10_": 124470,
+        "n01_": 529561,
+        "n00_": 20396394
+      },
+      "n_total": 21054159,
+      "f11": 0.04231387252276379,
+      "f10": 0.025162689804772233,
+      "f01": 0.009033897889006177,
+      "f00": 0.003706635594507539,
+      "g11": 0.030263555676292464,
+      "expected_n111": 113.00411689527606,
+      "omega": 0.4817382140671423,
+      "omega_025": 0.24791583669373868,
+      "omega_975": 0.6978107997198054,
+      "omega_signal": true,
+      "undefined_reason": null,
+      "marginals": {
+        "n_total": 21054159,
+        "n_drug1": 128204,
+        "n_drug2": 533295,
+        "n_event": 83676,
+        "n_drug1_drug2": 3734,
+        "n_drug1_event": 3290,
+        "n_drug2_event": 4942,
+        "n_drug1_drug2_event": 158
+      },
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "fetched_at": "2026-12-22T19:27:58+00:00",
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    }
+  ],
+  "pairwise_signals": [
+    {
+      "exposure": "Telmisartan",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\"",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 705,
+        "b": 17558,
+        "c": 152483,
+        "d": 20883413,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 18263,
+        "n_event": 153188,
+        "n_exposure_event": 705
+      },
+      "a": 705,
+      "b": 17558,
+      "c": 152483,
+      "d": 20883413,
+      "n": 21054159,
+      "prr": 5.325453354611432,
+      "prr_ci_lower": 4.952765991251555,
+      "prr_ci_upper": 5.726184819197469,
+      "ror": 5.499131712909704,
+      "ror_ci_lower": 5.099469824170976,
+      "ror_ci_upper": 5.930116392216405,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 2479.1596041657103,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed)",
+      "exposure_kind": "class_proxy",
+      "exposure_clause": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 11497,
+        "b": 521798,
+        "c": 141691,
+        "d": 20379173,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 533295,
+        "n_event": 153188,
+        "n_exposure_event": 11497
+      },
+      "a": 11497,
+      "b": 521798,
+      "c": 141691,
+      "d": 20379173,
+      "n": 21054159,
+      "prr": 3.1222695687102915,
+      "prr_ci_lower": 3.064084917563799,
+      "prr_ci_upper": 3.181559102299707,
+      "ror": 3.1690304478847273,
+      "ror_ci_lower": 3.108752296123979,
+      "ror_ci_upper": 3.2304773822417028,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 15450.664554502862,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Telmisartan + NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed) (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 86,
+        "b": 1094,
+        "c": 153102,
+        "d": 20899877,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 1180,
+        "n_event": 153188,
+        "n_exposure_event": 86
+      },
+      "a": 86,
+      "b": 1094,
+      "c": 153102,
+      "d": 20899877,
+      "n": 21054159,
+      "prr": 10.021878590300608,
+      "prr_ci_lower": 8.176013157996486,
+      "prr_ci_upper": 12.28447759779998,
+      "ror": 10.731093909099375,
+      "ror_ci_lower": 8.615695308158504,
+      "ror_ci_upper": 13.365883119945533,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 694.1329103869932,
+      "p_value": 5.643505753843169e-153,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Hydrochlorothiazide",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\"",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 5154,
+        "b": 141173,
+        "c": 148034,
+        "d": 20759798,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 146327,
+        "n_event": 153188,
+        "n_exposure_event": 5154
+      },
+      "a": 5154,
+      "b": 141173,
+      "c": 148034,
+      "d": 20759798,
+      "n": 21054159,
+      "prr": 4.97470661210616,
+      "prr_ci_lower": 4.8407708445401765,
+      "prr_ci_upper": 5.112348151006832,
+      "ror": 5.119816781039279,
+      "ror_ci_lower": 4.977148734059087,
+      "ror_ci_upper": 5.26657435250763,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 15929.019782198056,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Hydrochlorothiazide + NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed) (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 1177,
+        "b": 13057,
+        "c": 152011,
+        "d": 20887914,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 14234,
+        "n_event": 153188,
+        "n_exposure_event": 1177
+      },
+      "a": 1177,
+      "b": 13057,
+      "c": 152011,
+      "d": 20887914,
+      "n": 21054159,
+      "prr": 11.445075783938478,
+      "prr_ci_lower": 10.83317640281234,
+      "prr_ci_upper": 12.091537590589718,
+      "ror": 12.386628529415662,
+      "ror_ci_lower": 11.666887066444616,
+      "ror_ci_upper": 13.150771534166402,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 11204.642600729558,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Ibuprofen",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 7243,
+        "b": 266204,
+        "c": 145945,
+        "d": 20634767,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 273447,
+        "n_event": 153188,
+        "n_exposure_event": 7243
+      },
+      "a": 7243,
+      "b": 266204,
+      "c": 145945,
+      "d": 20634767,
+      "n": 21054159,
+      "prr": 3.7715209525199795,
+      "prr_ci_lower": 3.6846930675873537,
+      "prr_ci_upper": 3.8603948916187423,
+      "ror": 3.8469297602730643,
+      "ror_ci_lower": 3.756068914593704,
+      "ror_ci_upper": 3.9399885670296286,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 14154.402151707865,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Telmisartan + Ibuprofen (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 55,
+        "b": 557,
+        "c": 153133,
+        "d": 20900414,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 612,
+        "n_event": 153188,
+        "n_exposure_event": 55
+      },
+      "a": 55,
+      "b": 557,
+      "c": 153133,
+      "d": 20900414,
+      "n": 21054159,
+      "prr": 12.355711259839103,
+      "prr_ci_lower": 9.60167738513522,
+      "prr_ci_upper": 15.899680296784393,
+      "ror": 13.477011294473124,
+      "ror_ci_lower": 10.215562448087786,
+      "ror_ci_upper": 17.77971935998049,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 566.6363819844245,
+      "p_value": 3.026897901967e-125,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Hydrochlorothiazide + Ibuprofen (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "event_pt": "Acute kidney injury",
+      "counts": {
+        "a": 713,
+        "b": 6512,
+        "c": 152475,
+        "d": 20894459,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 7225,
+        "n_event": 153188,
+        "n_exposure_event": 713
+      },
+      "a": 713,
+      "b": 6512,
+      "c": 152475,
+      "d": 20894459,
+      "n": 21054159,
+      "prr": 13.622031354167198,
+      "prr_ci_lower": 12.702801418057803,
+      "prr_ci_upper": 14.607780764810656,
+      "ror": 15.00401973800031,
+      "ror_ci_lower": 13.8853947132893,
+      "ror_ci_upper": 16.212762614723985,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 8348.21555557369,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Aspirin (acetylsalicylic acid)",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\"",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 13649,
+        "b": 528363,
+        "c": 70027,
+        "d": 20442120,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 542012,
+        "n_event": 83676,
+        "n_exposure_event": 13649
+      },
+      "a": 13649,
+      "b": 528363,
+      "c": 70027,
+      "d": 20442120,
+      "n": 21054159,
+      "prr": 7.376282325260502,
+      "prr_ci_lower": 7.243686709087282,
+      "prr_ci_upper": 7.511305102924059,
+      "ror": 7.540998396328083,
+      "ror_ci_lower": 7.402467880636169,
+      "ror_ci_upper": 7.682121385785143,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 63205.47100117684,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed)",
+      "exposure_kind": "class_proxy",
+      "exposure_clause": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 4942,
+        "b": 528353,
+        "c": 78734,
+        "d": 20442130,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 533295,
+        "n_event": 83676,
+        "n_exposure_event": 4942
+      },
+      "a": 4942,
+      "b": 528353,
+      "c": 78734,
+      "d": 20442130,
+      "n": 21054159,
+      "prr": 2.4152859521718555,
+      "prr_ci_lower": 2.347155288772779,
+      "prr_ci_upper": 2.4853942381498046,
+      "ror": 2.4285239638338187,
+      "ror_ci_lower": 2.359410324334877,
+      "ror_ci_upper": 2.4996621325617476,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 3870.4331043762645,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Aspirin (acetylsalicylic acid) + NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed) (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 849,
+        "b": 40996,
+        "c": 82827,
+        "d": 20929487,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 41845,
+        "n_event": 83676,
+        "n_exposure_event": 849
+      },
+      "a": 849,
+      "b": 40996,
+      "c": 82827,
+      "d": 20929487,
+      "n": 21054159,
+      "prr": 5.147141038917813,
+      "prr_ci_lower": 4.813932207833568,
+      "prr_ci_upper": 5.50341378538746,
+      "ror": 5.233025582337689,
+      "ror_ci_lower": 4.887534102558693,
+      "ror_ci_upper": 5.602939267690124,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 2815.1616451630193,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Ibuprofen",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 2686,
+        "b": 270761,
+        "c": 80990,
+        "d": 20699722,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 273447,
+        "n_event": 83676,
+        "n_exposure_event": 2686
+      },
+      "a": 2686,
+      "b": 270761,
+      "c": 80990,
+      "d": 20699722,
+      "n": 21054159,
+      "prr": 2.5203558876651493,
+      "prr_ci_lower": 2.42576105131712,
+      "prr_ci_upper": 2.618639538729225,
+      "ror": 2.5354381037681653,
+      "ror_ci_lower": 2.4393693473992095,
+      "ror_ci_upper": 2.6352902994757015,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 2392.3405698712127,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Aspirin (acetylsalicylic acid) + Ibuprofen (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 426,
+        "b": 22057,
+        "c": 83250,
+        "d": 20948426,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 22483,
+        "n_event": 83676,
+        "n_exposure_event": 426
+      },
+      "a": 426,
+      "b": 22057,
+      "c": 83250,
+      "d": 20948426,
+      "n": 21054159,
+      "prr": 4.786796657975416,
+      "prr_ci_lower": 4.356021173355766,
+      "prr_ci_upper": 5.260172375873165,
+      "ror": 4.85993332099838,
+      "ror_ci_lower": 4.414561262126094,
+      "ror_ci_upper": 5.3502376526484605,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 1270.955549621836,
+      "p_value": 2.3176234183567844e-278,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Digoxin",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\"",
+      "event_pt": "Bradycardia",
+      "counts": {
+        "a": 2538,
+        "b": 69326,
+        "c": 50536,
+        "d": 20931759,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 71864,
+        "n_event": 53074,
+        "n_exposure_event": 2538
+      },
+      "a": 2538,
+      "b": 69326,
+      "c": 50536,
+      "d": 20931759,
+      "n": 21054159,
+      "prr": 14.663321469809356,
+      "prr_ci_lower": 14.099752877758926,
+      "prr_ci_upper": 15.249415957221165,
+      "ror": 15.163530769211834,
+      "ror_ci_lower": 14.560779952080988,
+      "ror_ci_upper": 15.791232759888844,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 30832.075104038486,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Amiodarone",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "(patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+      "event_pt": "Bradycardia",
+      "counts": {
+        "a": 269,
+        "b": 11101,
+        "c": 52805,
+        "d": 20989984,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 11370,
+        "n_event": 53074,
+        "n_exposure_event": 269
+      },
+      "a": 269,
+      "b": 11101,
+      "c": 52805,
+      "d": 20989984,
+      "n": 21054159,
+      "prr": 9.428010744964734,
+      "prr_ci_lower": 8.375384985026512,
+      "prr_ci_upper": 10.612931437311014,
+      "ror": 9.63223873256905,
+      "ror_ci_lower": 8.532411066932557,
+      "ror_ci_upper": 10.873834168723226,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 2013.0885018185977,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Digoxin + Amiodarone (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\" AND (patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+      "event_pt": "Bradycardia",
+      "counts": {
+        "a": 51,
+        "b": 704,
+        "c": 53023,
+        "d": 21000381,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 755,
+        "n_event": 53074,
+        "n_exposure_event": 51
+      },
+      "a": 51,
+      "b": 704,
+      "c": 53023,
+      "d": 21000381,
+      "n": 21054159,
+      "prr": 26.821388244236882,
+      "prr_ci_lower": 20.574247300042025,
+      "prr_ci_upper": 34.96540392739515,
+      "ror": 28.691971767611996,
+      "ror_ci_lower": 21.59080044055393,
+      "ror_ci_upper": 38.12870422196922,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 1244.0439032328534,
+      "p_value": 1.6348299973916705e-272,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Digoxin",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\"",
+      "event_pt": "Drug interaction",
+      "counts": {
+        "a": 2890,
+        "b": 68974,
+        "c": 155906,
+        "d": 20826389,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 71864,
+        "n_event": 158796,
+        "n_exposure_event": 2890
+      },
+      "a": 2890,
+      "b": 68974,
+      "c": 155906,
+      "d": 20826389,
+      "n": 21054159,
+      "prr": 5.412234627297258,
+      "prr_ci_lower": 5.220549931005214,
+      "prr_ci_upper": 5.610957475369893,
+      "ror": 5.597106580103955,
+      "ror_ci_lower": 5.390847185281203,
+      "ror_ci_upper": 5.811257672927126,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 10279.327163292193,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Amiodarone",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "(patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+      "event_pt": "Drug interaction",
+      "counts": {
+        "a": 482,
+        "b": 10888,
+        "c": 158314,
+        "d": 20884475,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 11370,
+        "n_event": 158796,
+        "n_exposure_event": 482
+      },
+      "a": 482,
+      "b": 10888,
+      "c": 158314,
+      "d": 20884475,
+      "n": 21054159,
+      "prr": 5.634696801583626,
+      "prr_ci_lower": 5.1626130077702665,
+      "prr_ci_upper": 6.149949259801191,
+      "ror": 5.839869823108545,
+      "ror_ci_lower": 5.329963463426467,
+      "ror_ci_upper": 6.3985578484489976,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 1841.1542110153664,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Digoxin + Amiodarone (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\" AND (patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+      "event_pt": "Drug interaction",
+      "counts": {
+        "a": 44,
+        "b": 711,
+        "c": 158752,
+        "d": 20894652,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 755,
+        "n_event": 158796,
+        "n_exposure_event": 44
+      },
+      "a": 44,
+      "b": 711,
+      "c": 158752,
+      "d": 20894652,
+      "n": 21054159,
+      "prr": 7.728742602898636,
+      "prr_ci_lower": 5.801766711700201,
+      "prr_ci_upper": 10.295736659214203,
+      "ror": 8.145148614892364,
+      "ror_ci_lower": 6.006821228428747,
+      "ror_ci_upper": 11.044684607009183,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 252.9105914703206,
+      "p_value": 6.024470387310721e-57,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Warfarin",
+      "exposure_kind": "exact_molecule",
+      "exposure_clause": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\")",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 3290,
+        "b": 124914,
+        "c": 80386,
+        "d": 20845569,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 128204,
+        "n_event": 83676,
+        "n_exposure_event": 3290
+      },
+      "a": 3290,
+      "b": 124914,
+      "c": 80386,
+      "d": 20845569,
+      "n": 21054159,
+      "prr": 6.680349599033778,
+      "prr_ci_lower": 6.454271279787288,
+      "prr_ci_upper": 6.914346923264359,
+      "ror": 6.829959331976611,
+      "ror_ci_lower": 6.5930397506008935,
+      "ror_ci_upper": 7.0753925717197195,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 15321.440606528597,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Warfarin + Aspirin (acetylsalicylic acid) (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\") AND patient.drug.openfda.generic_name.exact:\"ASPIRIN\"",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 618,
+        "b": 12944,
+        "c": 83058,
+        "d": 20957539,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 13562,
+        "n_event": 83676,
+        "n_exposure_event": 618
+      },
+      "a": 618,
+      "b": 12944,
+      "c": 83058,
+      "d": 20957539,
+      "n": 21054159,
+      "prr": 11.543601447769184,
+      "prr_ci_lower": 10.684641924330093,
+      "prr_ci_upper": 12.471614428322892,
+      "ror": 12.046996510711192,
+      "ror_ci_lower": 11.109773729736444,
+      "ror_ci_upper": 13.063283596913593,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 5920.588891713171,
+      "p_value": 0.0,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    },
+    {
+      "exposure": "Warfarin + NSAID class proxy (ibuprofen/diclofenac/naproxen, US-marketed) (combined exposure)",
+      "exposure_kind": "combined_exposure",
+      "exposure_clause": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\") AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "event_pt": "Gastrointestinal haemorrhage",
+      "counts": {
+        "a": 158,
+        "b": 3576,
+        "c": 83518,
+        "d": 20966907,
+        "n": 21054159
+      },
+      "n_total": 21054159,
+      "marginals": {
+        "n_exposure": 3734,
+        "n_event": 83676,
+        "n_exposure_event": 158
+      },
+      "a": 158,
+      "b": 3576,
+      "c": 83518,
+      "d": 20966907,
+      "n": 21054159,
+      "prr": 10.665066213271391,
+      "prr_ci_lower": 9.154347733561156,
+      "prr_ci_upper": 12.425094681127577,
+      "ror": 11.092102136564701,
+      "ror_ci_lower": 9.45696726033283,
+      "ror_ci_upper": 13.009956196427941,
+      "ror_haldane_corrected": null,
+      "chi2_yates": 1377.1235179696519,
+      "p_value": 1.9659227309080477e-301,
+      "evans_signal": true,
+      "continuity_correction": false,
+      "interpretable": true,
+      "note": null,
+      "query_urls": [
+        "https://api.fda.gov/drug/event.json?limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+        "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+        "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1"
+      ],
+      "disclaimer": "openFDA/FAERS reporting disproportionality only: voluntary reports, not incidence, risk, or causality. Do not rely on openFDA to make decisions regarding medical care (FDA disclaimer). Clinician judgment required."
+    }
+  ],
+  "presence_measurements": [
+    {
+      "id": "aceclofenac_generic",
+      "field": "patient.drug.openfda.generic_name.exact",
+      "term": "ACECLOFENAC",
+      "context": "Aceclofenac (Zerodol-P) harmonized generic_name presence in FAERS.",
+      "total": 0,
+      "status_code": 404,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACECLOFENAC%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:49+00:00",
+      "faers_last_updated": null
+    },
+    {
+      "id": "aceclofenac_medicinalproduct",
+      "field": "patient.drug.medicinalproduct.exact",
+      "term": "ACECLOFENAC",
+      "context": "Aceclofenac as-reported medicinalproduct presence (foreign reports).",
+      "total": 1018,
+      "status_code": 200,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.medicinalproduct.exact%3A%22ACECLOFENAC%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:50+00:00",
+      "faers_last_updated": "2026-10-28"
+    },
+    {
+      "id": "acenocoumarol_generic",
+      "field": "patient.drug.openfda.generic_name.exact",
+      "term": "ACENOCOUMAROL",
+      "context": "Acenocoumarol (Acitrom) harmonized generic_name presence in FAERS.",
+      "total": 0,
+      "status_code": 404,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACENOCOUMAROL%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:50+00:00",
+      "faers_last_updated": null
+    },
+    {
+      "id": "acenocoumarol_medicinalproduct",
+      "field": "patient.drug.medicinalproduct.exact",
+      "term": "ACENOCOUMAROL",
+      "context": "Acenocoumarol as-reported medicinalproduct presence (foreign reports).",
+      "total": 3797,
+      "status_code": 200,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.medicinalproduct.exact%3A%22ACENOCOUMAROL%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:51+00:00",
+      "faers_last_updated": "2026-10-28"
+    },
+    {
+      "id": "acetylsalicylic_acid_generic",
+      "field": "patient.drug.openfda.generic_name.exact",
+      "term": "ACETYLSALICYLIC ACID",
+      "context": "DDInter name for aspirin queried as openFDA generic_name (expected sparse/zero; measured, not assumed).",
+      "total": 0,
+      "status_code": 404,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACETYLSALICYLIC+ACID%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:52+00:00",
+      "faers_last_updated": null
+    },
+    {
+      "id": "aspirin_generic",
+      "field": "patient.drug.openfda.generic_name.exact",
+      "term": "ASPIRIN",
+      "context": "USAN name actually used for aspirin queries.",
+      "total": 542012,
+      "status_code": 200,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:24+00:00",
+      "faers_last_updated": "2026-10-28"
+    },
+    {
+      "id": "paracetamol_generic",
+      "field": "patient.drug.openfda.generic_name.exact",
+      "term": "PARACETAMOL",
+      "context": "INN paracetamol queried as openFDA generic_name (INN/USAN gap).",
+      "total": 0,
+      "status_code": 404,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22PARACETAMOL%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:53+00:00",
+      "faers_last_updated": null
+    },
+    {
+      "id": "acetaminophen_generic",
+      "field": "patient.drug.openfda.generic_name.exact",
+      "term": "ACETAMINOPHEN",
+      "context": "USAN acetaminophen actually used in openFDA.",
+      "total": 453638,
+      "status_code": 200,
+      "query_url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACETAMINOPHEN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:54+00:00",
+      "faers_last_updated": "2026-10-28"
+    }
+  ],
+  "queries": {
+    "e3b0c44298fc1c14": {
+      "search": null,
+      "total": 21054159,
+      "url": "https://api.fda.gov/drug/event.json?limit=1",
+      "fetched_at": "2026-12-22T19:27:05+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "f4eef9aa67b24883": {
+      "search": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\"",
+      "total": 18263,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:06+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "be795b98b583bd81": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "total": 533295,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:08+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "3a4ddc6e8f9ab0a8": {
+      "search": "patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 153188,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:08+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "3b4c9e3497c6e620": {
+      "search": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "total": 1180,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:09+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "9396b2cabc212e4b": {
+      "search": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\" AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 705,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:09+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "530320b6ba860c58": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\") AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 11497,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:11+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "ce005d33f23c6961": {
+      "search": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\") AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 86,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:13+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "7f58ea958f08aeb6": {
+      "search": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\"",
+      "total": 146327,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:13+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "5a1de9bb53c6a00c": {
+      "search": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "total": 14234,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:15+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "ad571896a1c76713": {
+      "search": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\" AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 5154,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:16+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "3f9ce4b2521db6d1": {
+      "search": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\") AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 1177,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:17+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "f31f3ccb91805331": {
+      "search": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "total": 273447,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:18+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "b049fa5ba85f7009": {
+      "search": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "total": 612,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:18+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "89c3b61f5cda0adb": {
+      "search": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 7243,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:19+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "a39f57d09958934c": {
+      "search": "patient.drug.openfda.generic_name.exact:\"TELMISARTAN\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 55,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22TELMISARTAN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:20+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "5dd9842d27becb9d": {
+      "search": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "total": 7225,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:21+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "8a62ba2ed74336c6": {
+      "search": "patient.drug.openfda.generic_name.exact:\"HYDROCHLOROTHIAZIDE\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" AND patient.reaction.reactionmeddrapt.exact:\"Acute kidney injury\"",
+      "total": 713,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22HYDROCHLOROTHIAZIDE%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Acute+kidney+injury%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:23+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "7f07d5c192ec9da9": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\"",
+      "total": 542012,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:24+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "8a0991dcb1bb34e8": {
+      "search": "patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 83676,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:25+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "3f62c8758289a482": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "total": 41845,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:26+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "9fbc72a3c97d88a5": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 13649,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:27+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "2289b3c0e3d91d93": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\") AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 4942,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:28+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "5211fed3dbeac8a3": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\") AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 849,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:29+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "b9da4de40cef6a15": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\"",
+      "total": 22483,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:30+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "e3b37f3250a764fd": {
+      "search": "patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 2686,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:32+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "2858c26dd8fd583f": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 426,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:33+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "d7b373543d668103": {
+      "search": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\"",
+      "total": 71864,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:34+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "85b47cdb1764f1b1": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+      "total": 11370,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:35+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "4a7e76d600e65119": {
+      "search": "patient.reaction.reactionmeddrapt.exact:\"Bradycardia\"",
+      "total": 53074,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:36+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "5289b8f4a4fa85c4": {
+      "search": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\" AND (patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\")",
+      "total": 755,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:38+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "f690c7094fa91f1f": {
+      "search": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\" AND patient.reaction.reactionmeddrapt.exact:\"Bradycardia\"",
+      "total": 2538,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:39+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "c69e165a23d75275": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\") AND patient.reaction.reactionmeddrapt.exact:\"Bradycardia\"",
+      "total": 269,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:40+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "3c3df574d5c0435e": {
+      "search": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\" AND (patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\") AND patient.reaction.reactionmeddrapt.exact:\"Bradycardia\"",
+      "total": 51,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Bradycardia%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:40+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "0f19cb79f730a08c": {
+      "search": "patient.reaction.reactionmeddrapt.exact:\"Drug interaction\"",
+      "total": 158796,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:41+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "b87597b62fbb6be7": {
+      "search": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\" AND patient.reaction.reactionmeddrapt.exact:\"Drug interaction\"",
+      "total": 2890,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:42+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "a3e00c7fd75f722d": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\") AND patient.reaction.reactionmeddrapt.exact:\"Drug interaction\"",
+      "total": 482,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:42+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "7428002316ed4ced": {
+      "search": "patient.drug.openfda.generic_name.exact:\"DIGOXIN\" AND (patient.drug.openfda.generic_name.exact:\"AMIODARONE\" OR patient.drug.openfda.generic_name.exact:\"AMIODARONE HYDROCHLORIDE\") AND patient.reaction.reactionmeddrapt.exact:\"Drug interaction\"",
+      "total": 44,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22DIGOXIN%22+AND+%28patient.drug.openfda.generic_name.exact%3A%22AMIODARONE%22+OR+patient.drug.openfda.generic_name.exact%3A%22AMIODARONE+HYDROCHLORIDE%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Drug+interaction%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:43+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "11901feb930e92ed": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\")",
+      "total": 128204,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:44+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "0c90ebae6b3baaea": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\") AND patient.drug.openfda.generic_name.exact:\"ASPIRIN\"",
+      "total": 13562,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:45+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "c2337b527ba3bfa5": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\") AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 3290,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:46+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "dad28dea367e5ceb": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\") AND patient.drug.openfda.generic_name.exact:\"ASPIRIN\" AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 618,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+patient.drug.openfda.generic_name.exact%3A%22ASPIRIN%22+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:46+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "6427d3cb549391d1": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\") AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\")",
+      "total": 3734,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29&limit=1",
+      "fetched_at": "2026-12-22T19:27:48+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "665d9404198cf0a5": {
+      "search": "(patient.drug.openfda.generic_name.exact:\"WARFARIN\" OR patient.drug.openfda.generic_name.exact:\"WARFARIN SODIUM\") AND (patient.drug.openfda.generic_name.exact:\"IBUPROFEN\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC SODIUM\" OR patient.drug.openfda.generic_name.exact:\"DICLOFENAC POTASSIUM\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN\" OR patient.drug.openfda.generic_name.exact:\"NAPROXEN SODIUM\") AND patient.reaction.reactionmeddrapt.exact:\"Gastrointestinal haemorrhage\"",
+      "total": 158,
+      "url": "https://api.fda.gov/drug/event.json?search=%28patient.drug.openfda.generic_name.exact%3A%22WARFARIN%22+OR+patient.drug.openfda.generic_name.exact%3A%22WARFARIN+SODIUM%22%29+AND+%28patient.drug.openfda.generic_name.exact%3A%22IBUPROFEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+SODIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22DICLOFENAC+POTASSIUM%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN%22+OR+patient.drug.openfda.generic_name.exact%3A%22NAPROXEN+SODIUM%22%29+AND+patient.reaction.reactionmeddrapt.exact%3A%22Gastrointestinal+haemorrhage%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:48+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "80335b3464aff12b": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ACECLOFENAC\"",
+      "total": 0,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACECLOFENAC%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:49+00:00",
+      "faers_last_updated": null,
+      "status_code": 404,
+      "cached": false
+    },
+    "0ef40e3a709b0544": {
+      "search": "patient.drug.medicinalproduct.exact:\"ACECLOFENAC\"",
+      "total": 1018,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.medicinalproduct.exact%3A%22ACECLOFENAC%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:50+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "e8adf5939496d314": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ACENOCOUMAROL\"",
+      "total": 0,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACENOCOUMAROL%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:50+00:00",
+      "faers_last_updated": null,
+      "status_code": 404,
+      "cached": false
+    },
+    "076ea6d31a77bb57": {
+      "search": "patient.drug.medicinalproduct.exact:\"ACENOCOUMAROL\"",
+      "total": 3797,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.medicinalproduct.exact%3A%22ACENOCOUMAROL%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:51+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    },
+    "0197696aae9b5d70": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ACETYLSALICYLIC ACID\"",
+      "total": 0,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACETYLSALICYLIC+ACID%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:52+00:00",
+      "faers_last_updated": null,
+      "status_code": 404,
+      "cached": false
+    },
+    "cb971cc5d25fee68": {
+      "search": "patient.drug.openfda.generic_name.exact:\"PARACETAMOL\"",
+      "total": 0,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22PARACETAMOL%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:53+00:00",
+      "faers_last_updated": null,
+      "status_code": 404,
+      "cached": false
+    },
+    "7df4abdf01646048": {
+      "search": "patient.drug.openfda.generic_name.exact:\"ACETAMINOPHEN\"",
+      "total": 453638,
+      "url": "https://api.fda.gov/drug/event.json?search=patient.drug.openfda.generic_name.exact%3A%22ACETAMINOPHEN%22&limit=1",
+      "fetched_at": "2026-12-22T19:27:54+00:00",
+      "faers_last_updated": "2026-10-28",
+      "status_code": 200,
+      "cached": false
+    }
+  }
+}

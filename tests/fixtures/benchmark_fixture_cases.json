@@ -1,0 +1,332 @@
+{
+  "benchmark_version": "fixture-0.2.0",
+  "cases": [
+    {
+      "added_brands": [
+        {
+          "brand": "Zerodol-P",
+          "dose": "1 tab BD",
+          "stable_months": 0
+        }
+      ],
+      "baseline_brands": [
+        {
+          "brand": "Telma-H",
+          "dose": "1 tab OD",
+          "stable_months": 8
+        },
+        {
+          "brand": "Glycomet-GP 1",
+          "dose": "1 tab OD",
+          "stable_months": 8
+        },
+        {
+          "brand": "Atorva 20",
+          "dose": "1 tab OD",
+          "stable_months": 8
+        },
+        {
+          "brand": "Ecosprin 75",
+          "dose": "1 tab OD",
+          "stable_months": 8
+        }
+      ],
+      "case_id": "F01",
+      "expected": {
+        "decomposition": {
+          "Glycomet-GP 1": [
+            "glimepiride 1mg",
+            "metformin 500mg"
+          ],
+          "Telma-H": [
+            "telmisartan 40mg",
+            "hydrochlorothiazide 12.5mg"
+          ]
+        },
+        "max_interruptive_alerts": 3,
+        "must_alert_interruptive": [
+          {
+            "rule_or_pair": "triple_whammy_aki",
+            "salts": [
+              "telmisartan",
+              "hydrochlorothiazide",
+              "aceclofenac"
+            ],
+            "severity": "major"
+          },
+          {
+            "rule_or_pair": "gi_bleed",
+            "salts": [
+              "aspirin",
+              "aceclofenac"
+            ],
+            "severity": "major"
+          }
+        ],
+        "must_not_alert_interruptive": [],
+        "must_return_unassessed_for": [],
+        "notes": "Fixture only, canonical engine ids (triple_whammy_aki/gi_bleed; legacy triple_whammy_arb_diuretic_nsaid/gi_bleed_aspirin_nsaid are runner aliases). Expected: 2 MAJOR grouped cards. Ceiling is 3 interruptive, not 2: the real engine also fires a moderate hypoglycaemia delta card (aceclofenac+glimepiride, measured 23 Dec 2026 after a parallel engine fix; static count moved 8->10). Never promise 'exactly 2 alerts' or 'exactly 2 cards' — promise 2 major grouped cards. Real expected outcomes come from Manasa's frozen 30 cases."
+      },
+      "lab_drift": null,
+      "patient": {
+        "age": 68,
+        "conditions": [
+          "HTN",
+          "T2DM"
+        ],
+        "labs": {
+          "egfr_ml_min": 62,
+          "hba1c_pct": 6.9,
+          "inr": null,
+          "k_mmol_l": null
+        },
+        "sex": "M"
+      },
+      "set": "fixture",
+      "source": {
+        "citation": null,
+        "type": "constructed",
+        "url_or_doi": null,
+        "verified_at": "2026-12-23",
+        "verified_by": "fixture"
+      },
+      "title": "Fixture: Ramesh baseline + Zerodol-P"
+    },
+    {
+      "added_brands": [
+        {
+          "brand": "Lisinopril",
+          "dose": "10mg OD",
+          "stable_months": 0
+        }
+      ],
+      "baseline_brands": [
+        {
+          "brand": "Metformin",
+          "dose": "500mg BD",
+          "stable_months": 12
+        }
+      ],
+      "case_id": "F02",
+      "expected": {
+        "decomposition": {},
+        "must_alert_interruptive": [
+          {
+            "rule_or_pair": "ddinter_pair",
+            "salts": [
+              "lisinopril",
+              "metformin"
+            ],
+            "severity": "moderate"
+          }
+        ],
+        "must_not_alert_interruptive": [
+          {
+            "rule_or_pair": "triple_whammy_aki",
+            "severity": "major"
+          }
+        ],
+        "must_return_unassessed_for": [],
+        "max_interruptive_alerts": 1,
+        "notes": "Honest expectation: ACE inhibitor + metformin is common, guideline-consistent co-prescription at eGFR 80 with renal monitoring, but DDInter 2.0 records the pair as Moderate and the engine surfaces it interruptively when lisinopril is a new delta. It must therefore NOT be used as a zero-alert negative control. A negative control needs no Major AND no interruptive Moderate in the loaded data (see F05, BENCHMARK.md). Fixture only; never cite."
+      },
+      "lab_drift": null,
+      "patient": {
+        "age": 60,
+        "conditions": [
+          "T2DM",
+          "HTN"
+        ],
+        "labs": {
+          "egfr_ml_min": 80,
+          "inr": null,
+          "k_mmol_l": null
+        },
+        "sex": "F"
+      },
+      "set": "fixture",
+      "source": {
+        "type": "ddinter",
+        "citation": "DDInter 2.0 loaded DB (measured): lisinopril+metformin = Moderate",
+        "url_or_doi": null,
+        "verified_at": "2026-12-23",
+        "verified_by": "fixture"
+      },
+      "title": "Fixture: metformin + lisinopril at eGFR 80 — DDInter Moderate, NOT a clean negative"
+    },
+    {
+      "added_brands": [
+        {
+          "brand": "ZylopheneX",
+          "dose": "1 tab OD",
+          "stable_months": 0
+        }
+      ],
+      "baseline_brands": [
+        {
+          "brand": "Telma-H",
+          "dose": "1 tab OD",
+          "stable_months": 8
+        }
+      ],
+      "case_id": "F03",
+      "expected": {
+        "decomposition": {},
+        "max_interruptive_alerts": 0,
+        "must_alert_interruptive": [],
+        "must_not_alert_interruptive": [],
+        "must_return_unassessed_for": [
+          "ZylopheneX"
+        ],
+        "notes": "Coverage honesty fixture: unknown salt is never silent zero."
+      },
+      "lab_drift": null,
+      "patient": {
+        "age": 68,
+        "conditions": [
+          "HTN"
+        ],
+        "labs": {
+          "egfr_ml_min": 62,
+          "inr": null,
+          "k_mmol_l": null
+        },
+        "sex": "M"
+      },
+      "set": "fixture",
+      "source": {
+        "citation": null,
+        "type": "constructed",
+        "url_or_doi": null,
+        "verified_at": "2026-12-23",
+        "verified_by": "fixture"
+      },
+      "title": "Fixture coverage: fake salt must return UNASSESSED"
+    },
+    {
+      "added_brands": [],
+      "baseline_brands": [
+        {
+          "brand": "Glycomet-GP 1",
+          "dose": "1 tab OD",
+          "stable_months": 8
+        }
+      ],
+      "case_id": "F04",
+      "expected": {
+        "decomposition": {
+          "Glycomet-GP 1": [
+            "glimepiride 1mg",
+            "metformin 500mg"
+          ]
+        },
+        "drift_must_alert_interruptive": [
+          {
+            "rule_or_pair": "metformin_egfr_below_30",
+            "salts": [
+              "metformin"
+            ],
+            "severity": "major"
+          }
+        ],
+        "max_interruptive_alerts": 2,
+        "must_alert_interruptive": [
+          {
+            "rule_or_pair": "metformin_egfr_below_30",
+            "salts": [
+              "metformin",
+              "glimepiride"
+            ],
+            "severity": "major"
+          }
+        ],
+        "must_not_alert_interruptive": [],
+        "must_return_unassessed_for": [],
+        "notes": "Drift fixture: alert appears on lab change alone. Stopping Glycomet-GP 1 also withdraws glimepiride (FDC cannot half-stop) and glimepiride hypoglycaemia risk rises at eGFR 26; the engine folds that into the single major metformin FDC card (salts metformin+glimepiride, mechanism text covers both), so no separate sulfonylurea card is expected. metformin_egfr_below_30 is a runner alias for the engine lab_drift card. Fixture only; never cite."
+      },
+      "lab_drift": {
+        "field": "egfr_ml_min",
+        "from": 62,
+        "to": 26
+      },
+      "patient": {
+        "age": 68,
+        "conditions": [
+          "T2DM"
+        ],
+        "labs": {
+          "egfr_ml_min": 62,
+          "inr": null,
+          "k_mmol_l": null
+        },
+        "sex": "M"
+      },
+      "set": "fixture",
+      "source": {
+        "citation": null,
+        "type": "constructed",
+        "url_or_doi": null,
+        "verified_at": "2026-12-23",
+        "verified_by": "fixture"
+      },
+      "title": "Fixture lab drift: eGFR 62 to 26, metformin flip, zero new drugs"
+    },
+    {
+      "case_id": "F05",
+      "set": "negative",
+      "title": "Fixture true negative: atorvastatin baseline + paracetamol at eGFR 80",
+      "source": {
+        "type": "constructed",
+        "citation": null,
+        "url_or_doi": null,
+        "verified_at": "2026-12-23",
+        "verified_by": "fixture"
+      },
+      "patient": {
+        "age": 60,
+        "sex": "F",
+        "labs": {
+          "egfr_ml_min": 80,
+          "inr": null,
+          "k_mmol_l": null
+        },
+        "conditions": [
+          "hyperlipidaemia"
+        ]
+      },
+      "baseline_brands": [
+        {
+          "brand": "Atorva 20",
+          "dose": "1 tab OD",
+          "stable_months": 12
+        }
+      ],
+      "added_brands": [
+        {
+          "brand": "Dolo-650",
+          "dose": "1 tab",
+          "stable_months": 0
+        }
+      ],
+      "lab_drift": null,
+      "expected": {
+        "decomposition": {
+          "Atorva 20": [
+            "atorvastatin 20mg"
+          ],
+          "Dolo-650": [
+            "paracetamol 650mg"
+          ]
+        },
+        "must_alert_interruptive": [],
+        "must_not_alert_interruptive": [],
+        "must_return_unassessed_for": [],
+        "max_interruptive_alerts": 0,
+        "notes": "True negative for this engine/data: measured 0 static and 0 interruptive alerts for atorvastatin+paracetamol in the loaded DDInter DB at eGFR 80. Negative = no interruptive alert, not zero records in principle. Fixture only; never cite."
+      }
+    }
+  ],
+  "comparator_definition": "Static = same underlying data, all unordered salt pairs, every Minor/Moderate/Major record shown interruptively, no delta/lab gating.",
+  "fixture": true,
+  "labelling": "Pre-clinical reference benchmark (fixture cases for runner tests only) — not clinical validation, no patients, no outcomes. NOT Manasa's 30 cases; never cite on a deck."
+}

@@ -1,0 +1,52 @@
+{
+ "metadata": {
+  "accessed": "2026-12-23",
+  "badge": "curated_overlay_clinician_review_pending",
+  "purpose": "Curated overlay ONLY for demo-critical pairs measured ABSENT from the loaded DDInter bulk CSVs. Aceclofenac has 0 pairs in the loaded DDInter bulk vocabulary (measured 23 Dec 2026, 14 ATC files, 234981 unique pairs), so every aceclofenac pair is absent there. These entries are NOT DDInter records and must never be badged as such.",
+  "severity_basis": "Conservative class-analogue grading pending clinician review: telmisartan+ibuprofen and telmisartan+diclofenac are Moderate in loaded DDInter; hydrochlorothiazide+ibuprofen/diclofenac Moderate; acetylsalicylic acid+ibuprofen Major and +diclofenac Moderate, so aceclofenac+aspirin is graded Moderate here, not Major. Grouped syndrome cards (triple whammy, GI bleed) are the engine's mechanistic-rule layer, not this overlay.",
+  "wording_rule": "Clinician consider/review language only. No patient-directed stop/start commands.",
+  "grade_reconciliation": "SINGLE OVERLAY GRADE SOURCE (audit-01 P0-3, fixed 23 Dec 2026): this cited file is the pair-grade source for every pair it contains. src/engine/rules.py contributes syndrome grouping/mechanism context only for these pairs and must not max-merge grades or be shown as independent corroboration. aceclofenac+aspirin pair grade = Moderate here (cited, conservative); the grouped GI-bleed syndrome card is Major via the mechanistic syndrome rule (low-dose aspirin + oral NSAID, age 65+). aceclofenac+acenocoumarol pair grade = Moderate here; triple-bleed syndrome card Major via mechanistic rule. Pair grade and syndrome-card severity are different claims and are labelled as such in engine output."
+ },
+ "pairs": [
+  {
+   "action": "Clinician to consider avoiding oral NSAID in this context or, if used, review hydration, blood pressure and renal function after initiation and periodically thereafter; consider non-NSAID analgesia options.",
+   "citation_url": "https://www.torrentpharma.com/assets/Acyclosure_TH_0433d78dc0.pdf",
+   "drug_a": "aceclofenac",
+   "drug_b": "telmisartan",
+   "level": "Moderate",
+   "mechanism": "NSAID prostaglandin inhibition can reduce antihypertensive effect of angiotensin II-receptor antagonists and increase risk of acute renal insufficiency, especially in elderly, dehydrated or renally compromised patients (aceclofenac product label, antihypertensives interaction).",
+   "accessed": "2026-12-23",
+   "grade_source": "curated_pairs_json_cited"
+  },
+  {
+   "action": "Clinician to consider reviewing diuretic efficacy, blood pressure, hydration and renal function if an oral NSAID is used; consider non-NSAID analgesia options.",
+   "citation_url": "https://www.torrentpharma.com/assets/Acyclosure_TH_0433d78dc0.pdf",
+   "drug_a": "aceclofenac",
+   "drug_b": "hydrochlorothiazide",
+   "level": "Moderate",
+   "mechanism": "NSAIDs can reduce diuretic effect and diuretics can increase NSAID nephrotoxicity risk (aceclofenac product label, diuretics interaction).",
+   "accessed": "2026-12-23",
+   "grade_source": "curated_pairs_json_cited"
+  },
+  {
+   "action": "Clinician to consider avoiding concomitant oral NSAID with low-dose aspirin; if unavoidable, consider gastroprotection and GI-bleed monitoring per local protocol.",
+   "citation_url": "https://products.pharmacyboardkenya.org/uploads/ZERODOL_CR_200MG_TABLETS.pdf",
+   "drug_a": "aceclofenac",
+   "drug_b": "acetylsalicylic acid",
+   "level": "Moderate",
+   "mechanism": "Concomitant aspirin/other NSAIDs with aceclofenac may increase adverse reactions including GI bleeding risk; aceclofenac may reversibly inhibit platelet aggregation (Zerodol CR summary of product characteristics, interactions). No cardioprotection-block claim is made for aceclofenac.",
+   "accessed": "2026-12-23",
+   "grade_source": "curated_pairs_json_cited"
+  },
+  {
+   "action": "Clinician to consider avoiding oral NSAID with a coumarin anticoagulant; if used, consider close INR and bleeding monitoring and gastroprotection per local protocol.",
+   "citation_url": "https://www.torrentpharma.com/assets/Acyclosure_TH_0433d78dc0.pdf",
+   "drug_a": "aceclofenac",
+   "drug_b": "acenocoumarol",
+   "level": "Moderate",
+   "mechanism": "NSAIDs may enhance anticoagulant effects and increase GI bleeding risk; aceclofenac label advises close monitoring with combined anticoagulant therapy (class wording, warfarin named; acenocoumarol is a coumarin vitamin K antagonist).",
+   "accessed": "2026-12-23",
+   "grade_source": "curated_pairs_json_cited"
+  }
+ ]
+}
