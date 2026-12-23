@@ -205,7 +205,7 @@ any judging/demo use and confirm health shows the loaded pair count.
 
 Dependency note: keep NumPy/pandas/pyarrow/SciPy versions mutually
 compatible (a NumPy 1.x + pyarrow-requiring-NumPy-2.x mix breaks the
-Streamlit tests at import). Last independently verified count: **161 tests passed** after fix wave 2 (orchestrator re-ran full suite; quote the actual run, never this number by rote).
+Streamlit tests at import). Last independently verified count: **375 tests passed** (334 engine/OCR + 41 voice, full suite re-run 23 Dec 2026 after voice final fix).
 
 Demo API contract (built, synthetic-only, no login, offline-capable once the DB is built):
 `POST /api/v1/demo/evaluate` with baseline/additions/labs, returning
@@ -274,6 +274,40 @@ database. **Degraded mode:** without `data/ocr_lexicon.db`, matching
 falls back to the small demo seed only and provenance says
 `demo_seed_only` — demo brands still resolve, but do not present that as
 lexicon coverage; build the DB before judging/demo use.
+
+## Voice assistant (hybrid, deterministic core)
+
+Push-to-talk + 3 one-tap query chips (en-IN / te-IN). Speech I/O is
+decoupled from clinical reasoning: Sarvam AI (Saaras v4 STT ₹0.49/min,
+Bulbul v4 Flash TTS ₹2/1k chars, ₹100 free credits) only transcribes and
+speaks; a deterministic local intent router renders locked templates from
+the regimen, OCR state and engine cards — no generative LLM answers, no
+directive start/stop language, OCR `verify` tier blocks voice evaluation
+until on-screen confirm. Languages: en-IN + te-IN templates; hi-IN is
+accepted for STT/TTS but spoken templates remain English until Hindi
+templates are clinician-reviewed — Hindi answers are **not** claimed.
+Measured local path (23 Dec 2026, `scripts/voice_latency_benchmark.py`
+posts exact UI chip transcripts to the shipped `/voice-query` route):
+warm query median **2.7–7.1 ms** per chip (safety chip includes engine
+recompute), health ~2.7 ms, seeded TTS cache hit ~0.09 ms. Provider
+network latency is **not measured** (no key in audit env): Sarvam
+<150 ms STT first-token / <250 ms TTS first-audio are vendor claims.
+Template TTS is cached after first synthesis; do not claim pre-cached
+chip audio is instant until prewarm-of-answers is re-audited. Default
+TTS speaker `shubh_enhi_ads` is an English/Hindi persona — Telugu TTS
+quality with it is untested; verify or switch to a `*_te_*` persona.
+Fallbacks are free: chips skip STT, and browser Web Speech covers
+Sarvam timeout/offline — note Chrome `SpeechRecognition` is
+server-based (audio → Google), only local `speechSynthesis` voices are
+on-device. Without `SARVAM_API_KEY` the app runs on browser voice
+(recognition still cloud in Chrome). Alternatives
+researched (Groq Whisper free STT backup, Deepgram $200 credit, Bhashini,
+AI4Bharat/Piper offline) in `docs/avishkaar-v2/VOICE_ALTERNATIVES.md`.
+**PHI honesty:** spoken templates contain brand/salt names only, but cloud
+STT audio cannot be de-identified before transcription — never claim
+"zero PHI leaves the device" for mic mode (incl. Chrome recognition);
+chips + local browser TTS voices are the on-device path. Demo data is
+synthetic.
 
 ## Licence
 

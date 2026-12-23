@@ -7,7 +7,7 @@ Hi Manasa — Manikanta's backend/engine/API build is in this local repo
 loaded, Ramesh baseline **static = 5 computed alerts** (not 7), +Zerodol-P =
 2 grouped cards, eGFR 62→26 flips metformin, unknown drug = UNASSESSED.
 Gate status: `GO_NO_GO.md` — Manikanta scope **GO locally** per re-audits
-(161 tests after fix wave 2, orchestrator re-ran; engine
+(375 tests: 334 engine/OCR + 41 voice, full suite re-run 23 Dec; engine
 ~5.1 ms warm; lookup ~0.11–0.36 ms). Concurrency P0 (re-audit-02) is being
 fixed, pending verification. **Hall = NO-GO** until your surfaces, deck,
 quote/props and registration land (see GO_NO_GO). Before demo: delete local
@@ -157,6 +157,31 @@ Deck numbers come only from `benchmark_results.json`, failures shown.
 - Fresh clone: lexicon DB is gitignored; rebuild per README
   (`scripts/build_ocr_lexicon.py --download`). DB absent =
   `demo_seed_only` degraded provenance — surface it, don't hide it.
+
+### Voice assistant (hybrid Sarvam + browser, deterministic core)
+- UI: EN/తెలుగు toggle, push-to-talk (never always-on), 3 quick-ask chips
+  ("What are my current medicines?" / "When & how long should I take
+  them?" / "Is this scanned medicine safe for me?"), live transcript +
+  spoken-answer card with provider badge (`Sarvam Voice` /
+  `Browser Voice Fallback`) so judges see text + audio together.
+- Smoothness rules: chips skip STT; local query measured 2.7–7.1 ms warm
+  median on shipped route, TTS cache hit ~0.09 ms — but do NOT claim
+  pre-cached chip audio instant until prewarm-of-answers fix is
+  re-audited (audit-02 P0). Provider latency vendor-claimed only.
+  Show Listening/Checking/Speaking states, never a frozen spinner.
+  In hall noise, demo chips first, mic at the table.
+- Languages en-IN/te-IN only for templates; hi-IN spoken templates are
+  English until reviewed — never claim Hindi answers. Default TTS
+  speaker is en/hi persona; Telugu quality untested.
+- Safety rendering: OCR verify tier = voice refuses + "confirm on screen"
+  prompt; topical/UNASSESSED spoken honestly; every major warning ends
+  non-directive ("Do not start this medicine before speaking with your
+  doctor or pharmacist"). Never render voice as diagnosis/dosing advice.
+- Claims: Sarvam ₹0.49/min + ₹2/1k chars, ₹100 free; alternatives table in
+  `VOICE_ALTERNATIVES.md`. Banned: "zero PHI leaves the device" for mic
+  mode (cloud STT audio can't be de-identified first, Chrome
+  recognition is server-based too); chips + local browser TTS voices
+  are the on-device path.
 
 ## 6. Copy rules (locked, do not drift)
 - Baseline: **"Static checker: 5 alerts → LADIP delta-first: 0 new alerts —

@@ -16,7 +16,7 @@ git-history decision (gate 6).
 
 | # | Gate | Owner | Verdict |
 |---|---|---|---|
-| 1 | Tests green, count honest | Manikanta | ✅ GO — 161 passed after fix wave 2 (orchestrator re-ran full suite). Quote measured count only. |
+| 1 | Tests green, count honest | Manikanta | ✅ GO — 375 passed (334 engine/OCR + 41 voice, full suite re-run 23 Dec after voice final fix). Quote measured count only. |
 | 2 | DDInter loaded + count/licence honest | Manikanta | ✅ GO — 507,655 rows → 234,981 unique pairs, CC BY-NC-SA 4.0 attributed. Never "302k". |
 | 3 | Demo triggers computed | Manikanta | ✅ GO — baseline static 5, +Zerodol-P static 10 with 2 major grouped cards, eGFR 62→26 lab card, FakeDrugX UNASSESSED. Demo labs must include potassium 4.2 for collapse. |
 | 4 | Unknown-drug UNASSESSED, no silent safety | Manikanta | ✅ GO |
@@ -36,10 +36,14 @@ git-history decision (gate 6).
 | 18 | `indian_fdc_map.json` (100 brands + AYUSH) | Manasa | ❌ PENDING — demo seed only. |
 | 19 | `benchmark_30_cases.json` frozen+hashed, then results | Manasa → Manikanta run | ❌ PENDING — no benchmark number exists until then. |
 | 20 | Deck, clinician quote, props, QR, prints | Manasa | ❌ PENDING — never fabricate. |
-| 21 | Strip OCR engine + synthetic benchmark | Manikanta | ⏳ BUILT, pending re-audit — RapidOCR offline, rot180 strong-yield stop verified: full synthetic rerun 240 images (30 brands × 8 conditions) core recall 100% every condition incl. rot180 (median 7.3 s); warm clean median ~1.75 s / p95 ~2.2 s (n=10 quiet); prewarm() exposed (~4.8 s cold once). Synthetic = upper bound, never a real-foil claim. |
-| 22 | OCR lexicon coverage + licence honesty | Manikanta | ⏳ BUILT, pending re-audit — 179,404 brand bases / 246,068 allopathy products / 1,716 salts + cited OTC overlay; raw CSV+DB gitignored, never redistributed (scrape-origin licence caveat in README). Banned: "most OTC", "reads any strip", any real-world accuracy %. |
-| 23 | OCR wrong-medicine safety tiers | Manikanta | ⏳ FIX WAVE, pending re-audit — auto_accept only high-score/clear-margin/salts-resolved; verify tier = candidates + confirm tap, no evaluation; unknown = UNASSESSED. Hall claim blocked until re-audit flips this. |
-| 24 | OCR fresh-clone degraded mode | Manikanta | ⏳ DOCUMENTED, pending re-audit — README rebuild (`build_ocr_lexicon.py --download`, ~31 MB CSV → ~174 MB DB); DB absent = demo-seed-only provenance, build before judging. |
+| 21 | Strip OCR engine + synthetic benchmark | Manikanta | ✅ GO (OCR re-audits) — RapidOCR offline, rot180 strong-yield stop verified: full synthetic rerun 240 images (30 brands × 8 conditions) core recall 100% every condition incl. rot180 (median 7.3 s); warm clean median ~1.75 s / p95 ~2.2 s (n=10 quiet); prewarm() exposed (~4.8 s cold once). Synthetic = upper bound, never a real-foil claim. |
+| 22 | OCR lexicon coverage + licence honesty | Manikanta | ✅ GO (OCR re-audits) — 179,404 brand bases / 246,068 allopathy products / 1,716 salts + cited OTC overlay; raw CSV+DB gitignored, never redistributed (scrape-origin licence caveat in README). Banned: "most OTC", "reads any strip", any real-world accuracy %. |
+| 23 | OCR wrong-medicine safety tiers | Manikanta | ✅ GO (OCR re-audits + topical fix, 334 tests) — auto_accept only high-score/clear-margin/salts-resolved; verify tier = candidates + confirm tap, no evaluation; unknown = UNASSESSED.  |
+| 24 | OCR fresh-clone degraded mode | Manikanta | ✅ GO (OCR re-audits) — README rebuild (`build_ocr_lexicon.py --download`, ~31 MB CSV → ~174 MB DB); DB absent = demo-seed-only provenance, build before judging. |
+| 25 | Voice deterministic core + safety gates | Manikanta | ⏳ BUILT+AUDITED, fix wave pending re-audit — 5 intents, OCR verify-tier voice block, topical/UNASSESSED/null-schedule honesty, non-directive closing, no LLM answers. Audits found: hardcoded confirmed-scan default in UI, TE chip-label intent miss, duplicate routers (voice-audit-01/02/03). en-IN/te-IN templates only; hi-IN templates English, Hindi not claimed. |
+| 26 | Voice latency smoothness | Manikanta | ⏳ MEASURED LOCAL, provider unmeasured, pending re-audit — shipped `/voice-query` warm median 2.7–7.1 ms/chip, health ~2.7 ms, TTS cache hit ~0.09 ms (`scripts/voice_latency_benchmark.py`); cold safety ~459 ms first engine call (audit-02). Sarvam <150/<250 ms are vendor claims, no key/hall measurement. Pre-cached-chip-audio claim BLOCKED until prewarm-of-answers + timeout-stack fixes re-audited. Default speaker `shubh_enhi_ads` (en/hi persona), Telugu quality untested. Browser fallback mandatory. |
+| 27 | Voice provider cost/free-tier honesty | Manikanta | ✅ RESEARCHED — Sarvam ₹0.49/min STT + ₹2/1k TTS, ₹100 free ≈150 demo interactions; Groq free STT backup (limits volatile), Deepgram $200 credit STT-only, Bhashini approval-gated. Full table `VOICE_ALTERNATIVES.md`. Never claim ElevenLabs-free/edge-tts commercial. |
+| 28 | Voice PHI claim honesty | Manikanta | ⚠️ WORDING LOCK — TTS templates de-identified; cloud STT audio is NOT de-identifiable pre-transcription. Banned: "zero PHI leaves the device" for mic mode incl. Chrome server-based recognition. Chips + local browser TTS voices = on-device path. |
 
 ## Rule
 **Local Manikanta demo = GO. Hall = NO-GO** until gates 14, 16–20 flip on

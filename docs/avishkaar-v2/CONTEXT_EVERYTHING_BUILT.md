@@ -3,7 +3,7 @@
 **Date:** 23 Dec 2026 · **Team Shouryanga** — Manikanta Srigade & Manasa Patra
 **Event:** Avishkaar Season 4 Physical Track Finals, AITAM Tekkali, 24–26 Dec 2026
 **Repo (local only, NOT pushed/deployed):** `~/workspace/ladip-avishkaar-v2`, branch `avishkaar-v2-manikanta`
-**HEAD:** `05a0764` · **Tests:** 334/334 pass · Original `ladip-audit` clone untouched
+**HEAD:** `33458eb` + uncommitted voice work · **Tests:** 375 pass (334 engine/OCR + 41 voice, full suite 23 Dec 2026) · Original `ladip-audit` clone untouched
 
 ---
 
@@ -149,7 +149,7 @@ machine) → fuzzy matcher → confidence tiers → confirm → engine evaluatio
 **Safe:** 234,981 DDInter pairs · static 5 baseline / 10 +Zerodol-P · 2
 major grouped cards · engine ~3.9 ms warm · 246,068-product lexicon +
 curated OTC overlay, confirm-before-evaluate · synthetic OCR benchmark
-100% core recall (upper bound, caveat mandatory) · 334 tests pass
+100% core recall (upper bound, caveat mandatory) · 375 tests pass
 
 **Banned:** "302k indexed" · "most OTC in India" · "reads any strip" ·
 OCR accuracy % without synthetic caveat · "NABH-compliant" · flat CDSCO
@@ -183,4 +183,21 @@ deploy **NO-GO** until auth flag + web build verified
 - `data/demo_fdc_seed.json` · `data/ocr_curated_overlay.json` ·
   `data/curated_pairs.json` · `data/openfda_signals.json`
 - `scripts/build_ocr_lexicon.py` · `scripts/ocr_benchmark.py`
-- Tests: `tests/` — 334 passing (engine, API, OCR lexicon/engine/matcher/API)
+- Tests: `tests/` — 375 passing (engine, API, OCR, voice)
+
+## 9. Voice assistant (added 23 Dec evening, fix wave pending re-audit)
+
+Hybrid deterministic voice: push-to-talk + 3 chips (en-IN/te-IN
+templates; hi-IN templates English, Hindi not claimed), Sarvam Saaras
+v4 STT / Bulbul v4 Flash TTS primary, Groq Whisper STT backup, browser
+Web Speech fallback (Chrome recognition server-based). No LLM answers;
+locked templates from regimen/OCR state/engine cards; OCR verify tier
+blocks voice evaluation. Measured local: shipped `/voice-query` warm
+median 2.7–7.1 ms/chip, TTS cache hit ~0.09 ms; provider latency
+vendor-claimed (<150/<250 ms), unmeasured. Audits found hardcoded
+confirmed-scan UI default, prewarm/timeout seams — fix wave in flight,
+re-audit required before smoothness claims. PHI lock: never "zero PHI
+leaves the device" for mic mode. Alternatives research:
+`VOICE_ALTERNATIVES.md`. Backend pushed to
+github.com/builtbyMani/sameeksha main `6b774d7` (pre-voice); voice
+push pending re-audit + explicit scope decision for web files.

@@ -62,6 +62,8 @@ _BODY_CAPS = (
     (("/api/v1/auth/login", "/api/auth/login"), MAX_LOGIN_BODY_BYTES),
     (("/api/v1/simulate", "/api/simulate"), MAX_SIMULATE_BODY_BYTES),
     (("/api/v1/demo/scan-strip",), MAX_SCAN_BODY_BYTES),
+    (("/api/v1/demo/voice-stt",), 2 * 1024 * 1024 + 262_144),
+    (("/api/v1/demo/voice-query", "/api/v1/demo/voice-tts"), MAX_DEMO_BODY_BYTES),
     (("/extract-timeline", "/scan-report"), MAX_UPLOAD_BODY_BYTES),
     (("/scan-base64", "/scan"), MAX_BASE64_BODY_BYTES),
 )
@@ -842,4 +844,12 @@ try:
         # LADIP_OCR_WARMUP=0 disables (tests).
         _ocr_warmup()
 except Exception:  # pragma: no cover - OCR surface is optional at import
+    pass
+
+# Hybrid voice endpoints (src/api_voice.py). Defensive mount like OCR.
+try:
+    from src.api_voice import router as _voice_router
+
+    router.include_router(_voice_router)
+except Exception:  # pragma: no cover - voice surface optional at import
     pass
