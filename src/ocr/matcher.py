@@ -596,7 +596,8 @@ def _entries_bulk_db(db_path: Any) -> list[_Entry]:
     """
     import sqlite3
     try:
-        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
+        conn = sqlite3.connect(
+            f"{Path(db_path).resolve().as_uri()}?mode=ro", uri=True)
         try:
             rows = conn.execute(
                 "SELECT name, brand_base, salts_json FROM medicines "

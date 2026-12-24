@@ -378,8 +378,8 @@ class Lexicon:
             raise FileNotFoundError(
                 f"OCR lexicon DB not found at {self.db_path}. Build it with: "
                 "python scripts/build_ocr_lexicon.py")
-        self._conn = sqlite3.connect(f"file:{self.db_path}?mode=ro",
-                                     uri=True)
+        self._conn = sqlite3.connect(
+            f"{self.db_path.resolve().as_uri()}?mode=ro", uri=True)
         self._conn.row_factory = sqlite3.Row
         self._brand_bases_cache: list[str] | None = None
 

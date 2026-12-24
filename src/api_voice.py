@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import os
 import re
 import time
 from collections import defaultdict, deque
@@ -27,7 +28,7 @@ from src.voice.templates import render
 router = APIRouter(tags=["ladip-voice"])
 
 MAX_AUDIO_BYTES = 2 * 1024 * 1024
-MAX_TTS_CHARS = 600
+MAX_TTS_CHARS = 1200
 LANGUAGES = {"en-IN", "te-IN", "hi-IN"}
 DISCLAIMER = ("Voice reads recorded schedule and documented interaction "
               "flags only. Not a substitute for clinical judgment.")
@@ -483,6 +484,9 @@ async def voice_prewarm():
 @router.on_event("startup")
 async def _voice_startup_prewarm():
     """Warm engine evaluation + chip-answer TTS cache in background."""
+    if os.environ.get("LADIP_VOICE_PREWARM", "1") != "1":
+        return
+
     async def _warm():
         try:
             answers = await _chip_answers()  # also warms evaluate/DDInter

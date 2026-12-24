@@ -1,6 +1,5 @@
 # LADIP runtime dependencies — coherent tested ranges with upper bounds
-# (audit-02 P1-8). Dev/test deps live in requirements-dev.txt; do not
-# install pytest/httpx into a production image.
+# (audit-02 P1-8). Dev/test deps (pytest) live in requirements-dev.txt.
 # Verify after any change: clean venv install + `pip check` + full pytest.
 fastapi>=0.110,<1.0
 uvicorn>=0.28,<1.0
@@ -8,6 +7,7 @@ pydantic>=2.5,<3.0
 python-multipart>=0.0.9,<1.0
 python-dotenv>=1.0,<2.0
 requests>=2.31,<3.0
+httpx>=0.27,<1.0
 # Strip-scan OCR (v2 demo path): fully offline. Tested 23 Dec 2026 with
 # rapidocr-onnxruntime 1.4.4 / onnxruntime 1.32 / rapidfuzz 4.0.1 /
 # opencv 5.1 (audit-03 P2-7: pin what was tested, onnxruntime explicit).

@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import importlib
 import json
+import logging
 import re
 import time
 from pathlib import Path
@@ -852,4 +853,5 @@ try:
 
     router.include_router(_voice_router)
 except Exception:  # pragma: no cover - voice surface optional at import
-    pass
+    logging.getLogger(__name__).exception(
+        "Failed to mount api_voice router; voice endpoints unavailable")
