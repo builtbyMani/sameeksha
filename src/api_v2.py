@@ -1006,6 +1006,30 @@ def demo_escalation_draft(req: EscalationDraftRequest, request: Request):
     }
 
 
+# openFDA FAERS signal lookup (Level 1, signal-only). Deliberately a
+# SEPARATE endpoint: evaluate never blocks on a live external call, so
+# the demo golden path stays fast and offline-safe. The signal never
+# changes the DDInter grade; failure returns status "unavailable".
+@router.get("/api/v1/demo/faers-signal")
+@router.get("/api/demo/faers-signal")
+def demo_faers_signal(drug_a: str, drug_b: str, request: Request):
+    if rate_limited(request, "faers-signal"):
+        return JSONResponse(status_code=429, content={
+            "status": "RATE_LIMITED",
+            "detail": "too many faers-signal requests from this "
+                      "address; retry after a minute",
+            "disclaimer": DISCLAIMER,
+            "synthetic_only": True,
+        })
+    from src.faers.api_lookup import faers_signal
+
+    return {
+        "faers_signal": faers_signal(drug_a, drug_b),
+        "disclaimer": DISCLAIMER,
+        "synthetic_only": True,
+    }
+
+
 # Strip-scan OCR endpoints (src/api_ocr.py): POST /api/v1/demo/scan-strip,
 # GET /api/v1/demo/scan-health. Mounted defensively — if the OCR module
 # cannot import, the evaluate/health surface must keep working and the

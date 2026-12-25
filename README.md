@@ -68,8 +68,14 @@ Sameeksha's answer is **delta-first reconciliation**:
   (Sarvam primary, Groq backup, browser fallback). Voice is a patient-side
   feature, not part of the hospital product. Emergency, pregnancy, child
   and stop/change-dose guards run before any evaluation.
-- **Evidence layer** — openFDA FAERS disproportionality as provenance-logged
-  secondary corroboration only. It supports; it never decides.
+- **Evidence layer** — openFDA FAERS as secondary corroboration only:
+  provenance-logged disproportionality legs plus a live API lookup
+  (`GET /api/v1/demo/faers-signal?drug_a=&drug_b=`) returning the count of
+  FAERS reports mentioning both drugs and the top reported reactions.
+  Signal only — FAERS reports do not prove causation, and the signal
+  never changes the DDInter interaction grade. Roadmap: Level 2 bulk
+  FAERS ETL with deduplication and disproportionality; Level 3
+  clinician-validated signal thresholds. It supports; it never decides.
 
 ## Architecture
 
@@ -181,6 +187,7 @@ uploaded is persisted beyond the request.
 | --- | --- | --- |
 | `GET` | `/api/v1/health` | Engine and database readiness |
 | `POST` | `/api/v1/demo/evaluate` | Delta reconciliation evaluation |
+| `GET` | `/api/v1/demo/faers-signal` | openFDA FAERS pair signal (signal-only, never changes grade) |
 | `GET` | `/api/v1/demo/scan-health` | OCR readiness |
 | `POST` | `/api/v1/demo/scan-strip` | Medicine strip OCR + confirm tiers |
 | `POST` | `/api/v1/demo/scan-lab-slip` | Lab report OCR |
