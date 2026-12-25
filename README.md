@@ -136,7 +136,7 @@ also contains glimepiride, so replacement is a clinician decision).
 ## Regulatory positioning (honest wording)
 
 - Intended as clinician-in-the-loop decision support; **intended/likely
-  CDSCO Class B SaMD, subject to classification, not yet licensed.**
+  CDSCO Class B, subject to classification, not yet licensed.**
 - Supports documentation for NABH 6th-edition MOM.4.e reconciliation as a
   draft for clinician sign-off.
 - No patient-identifiable data is sent to external LLMs on v2 paths;
@@ -195,6 +195,32 @@ python3 -m venv .venv
 #          "additions":["Zerodol-P"],"labs":{"egfr":62,"potassium":4.2,"age":68}}
 #         (potassium 4.2 is required for lab-gated baseline collapse)
 ```
+
+### Windows (PowerShell, Python 3.12)
+
+`rapidocr-onnxruntime>=1.4,<1.5` requires Python <3.13 — use 3.12, not
+3.13/3.14. From the repo root in PowerShell:
+
+```powershell
+py -3.12 -m venv .venv312
+.\.venv312\Scripts\python.exe -m pip install --upgrade pip
+.\.venv312\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv312\Scripts\python.exe scripts\build_ddinter_db.py
+.\.venv312\Scripts\python.exe scripts\build_ocr_lexicon.py --download
+$env:SARVAM_API_KEY="sk_your_real_key"
+.\.venv312\Scripts\python.exe -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
+```
+
+Set the key in the same PowerShell window that starts uvicorn; never commit
+or screenshot it. Always launch via the venv interpreter
+(`.\.venv312\Scripts\python.exe -m uvicorn ...`), never bare `uvicorn`.
+
+**Fork branch `fork/overnight-2026-12-25`** adds: 34-form deterministic
+voice grammar (`docs/voice-grammar.md`), top-brand database/search
+(`GET /api/v1/demo/search`, `data/indian_fdc_map.json`), and OCR top-brand
+matcher. OCR recognition figures are synthetic-strip measurements, not
+real-foil photography accuracy. Unknown medicines return UNASSESSED, never
+safe.
 
 **Degraded mode without the DB:** if `data/ddinter.db` is absent, health
 reports `degraded`, engine provenance honestly reports
