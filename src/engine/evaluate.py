@@ -248,6 +248,25 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                            "pharmacist review required; absence of an "
                            "alert here is not evidence of safety."),
             })
+        elif r.get("confirm_required"):
+            # Variant-ambiguous brand/generic (Saridon, Wikoryl, Ascoril,
+            # Vitamin D...): common-variant salts are evaluated, but the
+            # strip variant/form/dose is unconfirmed, so the verdict can
+            # never read as fully assessed (Lane B, 2026-12-25).
+            unassessed.append({
+                "type": "variant_confirm_required", "input": r["input"],
+                "banner": UNASSESSED_BANNER,
+                "detail": (f"'{r['input']}' resolved to "
+                           f"{', '.join(s['inn'] for s in r['salts'])}, but "
+                           "the exact strip variant/form/dose is "
+                           "unconfirmed. "
+                           + (r.get("note") or "Confirm the strip.")
+                           + " Until confirmed this input is UNASSESSED "
+                             "for dose-dependent conclusions."),
+                "suggestions": r.get("suggestions") or [],
+            })
+        if r["mapping_status"] == "UNMAPPED" and r.get("suggestions"):
+            unassessed[-1]["suggestions"] = r["suggestions"]
 
     # Unsupported patient context (reaudit-01 P1-7): pregnancy,
     # breastfeeding, dialysis, hepatic failure, paediatric/extreme age,
@@ -474,6 +493,33 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
             "detail": ("Interaction rows present in the database with Unknown "
                        "severity. Severity is unassessed - these pairs are "
                        "neither graded alerts nor evidence of safety."),
+        })
+
+    # Single product / intra-FDC only: no cross-brand pair exists to
+    # grade. That is an explicit UNASSESSED interaction verdict with the
+    # resolved salts/classes named - never an empty NO_NEW verdict that
+    # reads as "safe" (Lane B, 2026-12-25). Skipped when another
+    # UNASSESSED reason or a duplication finding already fills the
+    # verdict, and when at least one pair was actually assessed.
+    _has_duplication = any(len(e["sources"]) > 1 for e in salt_by_inn.values()) \
+        or len([e for e in salts if "nsaid" in _classes(e)]) > 1
+    if salts and not unassessed and assessed_pairs == 0 \
+            and not unassessed_pairs and not unknown_severity_pairs \
+            and not _has_duplication:
+        unassessed.append({
+            "type": "no_pair_to_assess",
+            "salts": [e["inn"] for e in salts],
+            "banner": UNASSESSED_BANNER,
+            "detail": ("Resolved to "
+                       + ", ".join(
+                           f"{e['inn']} ({', '.join(e['classes']) or 'class unassessed'})"
+                           for e in salts)
+                       + ". No second medicine was supplied, so no "
+                         "interaction pair could be graded; intra-tablet "
+                         "intended pairs are not interaction evidence. "
+                         "This is UNASSESSED for interactions, not a "
+                         "finding of safety - add the rest of the regimen "
+                         "to evaluate interactions."),
         })
 
     # ---- lab safety gate for collapse (P0-7: actual labs required) ----
@@ -871,6 +917,27 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
             [{"type": "MECHANISTIC_CLASS_RULE", "salts": qt,
               "citation_status": "no_pair_citation_class_rule_clinician_review_pending"}],
             triad_status(qt)))
+    # Sedative burden: sedating antihistamines (Benadryl/Corex/cold
+    # combos) stacked with opioids/other sedatives (Lane B).
+    sedating = sorted({e["inn"] for e in salts
+                       if _classes(e) & {"sedative", "opioid"}})
+    if len(sedating) >= 2:
+        has_opioid = bool(by_class("opioid"))
+        level = "major" if (has_opioid or len(sedating) >= 3) else "moderate"
+        constituents = [a for a in static_alerts
+                        if set(a["pair"]) <= set(sedating)]
+        triad_cards.append(_card(
+            "sedative_burden", level, constituents,
+            f"Multiple sedating agents ({', '.join(sedating)}) additively "
+            "increase drowsiness, falls, anticholinergic effects and, with "
+            "opioids, respiratory-depression risk; risk is higher in older "
+            "patients and with alcohol.",
+            "Clinician to review necessity of each sedating agent, counsel "
+            "against driving/alcohol, and consider non-sedating alternatives.",
+            "Consider clinical sedation/falls review; no single lab confirms burden.",
+            [{"type": "MECHANISTIC_CLASS_RULE", "salts": sedating,
+              "citation_status": "no_pair_citation_class_rule_clinician_review_pending"}],
+            triad_status(sedating)))
 
     # ---- grouped cards ----
     grouped: list[dict] = list(triad_cards)
@@ -882,7 +949,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
     # Constituent pairs absorbed by serotonin/QT triads (audit P1-4 dedup).
     absorbed_pairs = set()
     for c in triad_cards:
-        if c["syndrome"] in ("serotonin_syndrome", "dual_qt"):
+        if c["syndrome"] in ("serotonin_syndrome", "dual_qt", "sedative_burden"):
             for a in c["sub_alerts"]:
                 absorbed_pairs.add(tuple(a["pair"]))
 
@@ -1058,7 +1125,9 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
     if overall == "NO_NEW_ALERTS_ASSESSED" and baseline_inns \
             and baseline_reviewed:
         summary = "0 new alerts — baseline reviewed; " + summary
-    elif overall == "NO_NEW_ALERTS_ASSESSED" and not baseline_inns:
+    elif not baseline_inns and salts:
+        # Also for UNASSESSED single-drug verdicts (Lane B): the delta
+        # framing caveat must not disappear when status is not NO_NEW.
         summary = ("No baseline regimen supplied - delta framing not "
                    "applicable; " + summary)
 
@@ -1083,6 +1152,24 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
         "baseline_visible_card_count": len(baseline_visible_cards),
         "visible_card_count": len(grouped_cards),
         "has_unassessed_gaps": bool(unassessed),
+        # Structured never-empty verdict for UI/search surfaces: a graded
+        # answer, an honest UNASSESSED with reasons, or both.
+        "evaluation": {
+            "verdict": (
+                "graded_with_unassessed_gaps"
+                if (static_alerts or grouped_cards or lab_alerts
+                    or duplication_alerts) and unassessed else
+                "graded" if (static_alerts or grouped_cards or lab_alerts
+                             or duplication_alerts) else
+                "unassessed" if unassessed else
+                "no_new_alerts_assessed"),
+            "salts_resolved": [e["inn"] for e in salts],
+            "pairs_assessed": assessed_pairs,
+            "pairs_unassessed": len(unassessed_pairs),
+            "confirm_required_inputs": [
+                r["input"] for r in resolved if r.get("confirm_required")],
+            "unassessed_reasons": [u["type"] for u in unassessed],
+        },
         "baseline_summary": summary,
         "summary": summary,
         "collapsed_baseline": collapsed_baseline,

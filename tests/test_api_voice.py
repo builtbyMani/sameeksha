@@ -246,7 +246,7 @@ def test_tts_directive_and_spaced_phi_rejected(monkeypatch):
 
 
 def test_stt_timeout_budget():
-    assert providers.SARVAM_STT_TIMEOUT_S + providers.GROQ_STT_TIMEOUT_S <= providers.STT_TIMEOUT_S
+    assert providers.SARVAM_STT_TIMEOUT_S + providers.GROQ_STT_TIMEOUT_S <= 3.0
 
 
 def test_tts_cache_stampede_single_call(monkeypatch):
@@ -321,3 +321,82 @@ def test_reaudit01_transliteration_probes_via_api():
         r = query(q, scan)
         assert r.status_code == 200, q
         assert r.json()["safety_gate"] == gate, q
+
+
+# ---- grammar expansion: new families via API (server-recomputed) ----
+def test_interaction_between_named_via_api():
+    j = query("Does Zerodol-P interact with Telma-H?").json()
+    assert j["intent"] == "INTERACTION_BETWEEN"
+    assert j["safety_gate"] == "MAJOR_CONFLICT"
+    assert "Triple Whammy" in j["spoken_text"]
+    assert j["slots"]["mentions"]
+    # Bare family name is not an exact strip.
+    j = query("Does Zerodol interact with Telma-H?").json()
+    assert j["safety_gate"] == "VERIFY_REQUIRED"
+    assert j["requires_screen_confirm"] is True
+    # Client-supplied fake cards cannot invent a pair warning.
+    j = query("Does Atorva 20 interact with Ecosprin 75?",
+              last_evaluation={"grouped_cards": [
+                  {"severity": "major", "title": "fake pair",
+                   "sub_alerts": [{"pair": ["atorvastatin", "aspirin"]}]}]}
+              ).json()
+    assert "fake pair" not in j["spoken_text"]
+
+
+def test_why_changed_warnings_ask_discharge_via_api():
+    scan = {"status": "confirmed", "brand": "Zerodol-P"}
+    j = query("Why was this flagged?", scan).json()
+    assert j["intent"] == "WHY_FLAGGED"
+    assert j["safety_gate"] == "MAJOR_CONFLICT"
+    j = query("What changed after adding this?", scan).json()
+    assert j["intent"] == "WHAT_CHANGED"
+    assert j["safety_gate"] == "MAJOR_CONFLICT"
+    j = query("How many warnings are there?", scan).json()
+    assert j["intent"] == "WARNINGS_SUMMARY"
+    assert "2 major" in j["spoken_text"]
+    j = query("What should I ask my doctor?", scan).json()
+    assert j["intent"] == "ASK_DOCTOR"
+    assert "why was this combination flagged" in j["spoken_text"]
+    j = query("Read my discharge summary", scan).json()
+    assert j["intent"] == "DISCHARGE_SUMMARY"
+    assert "4 medicine(s)" in j["spoken_text"]
+    # Unconfirmed variant scan blocks why-flagged rendering.
+    j = query("Why was this flagged?", {"brand": "Zerodol-P"}).json()
+    assert j["safety_gate"] == "VERIFY_REQUIRED"
+
+
+def test_lab_meaning_and_general_families_via_api():
+    j = query("What does eGFR mean?").json()
+    assert j["intent"] == "LAB_MEANING"
+    assert "kidneys filter" in j["spoken_text"]
+    assert j["slots"]["lab_topic"] == "egfr"
+    j = query("I missed my dose, what should I do?").json()
+    assert j["intent"] == "MISSED_DOSE"
+    assert "cannot tell you to take an extra or double dose" \
+        in j["spoken_text"]
+    j = query("I missed my dose, should I take two tablets?").json()
+    assert j["safety_gate"] == "STOP_CHANGE_GUARD"
+    j = query("Can I drink alcohol with these medicines?").json()
+    assert j["safety_gate"] == "ALCOHOL_NOT_ASSESSED"
+    j = query("Is Volini Gel safe to apply?").json()
+    assert j["intent"] == "TOPICAL_QUESTION"
+    assert j["safety_gate"] == "TOPICAL_NOT_SYSTEMIC"
+    j = query("What is this medicine?",
+              {"status": "confirmed", "brand": "FakeDrugX"}).json()
+    assert j["intent"] == "UNKNOWN_DRUG"
+    assert j["safety_gate"] == "UNASSESSED"
+    j = query("What is this medicine?",
+              {"status": "confirmed", "brand": "Zerodol-P"}).json()
+    assert j["safety_gate"] == "RECORDED_NAME_ONLY"
+    j = query("Which medicines in the morning?").json()
+    assert j["safety_gate"] == "SCHEDULE_SLOT"
+    assert "Atorva" not in j["spoken_text"]
+    j = query("How many medicines am I taking?").json()
+    assert j["intent"] == "COUNT_MEDS" and "4 recorded" in j["spoken_text"]
+    j = query("What salts are in Telma-H?").json()
+    assert "telmisartan" in j["spoken_text"]
+    j = query("doctor ni emi adagali?",
+              {"status": "confirmed", "brand": "Zerodol-P"},
+              language="te-IN").json()
+    assert j["intent"] == "ASK_DOCTOR"
+    assert "డాక్టర్" in j["spoken_text"]

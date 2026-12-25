@@ -389,6 +389,96 @@ KNOWN_SALTS.update({
 })
 
 
+# Lane B (2026-12-25) top-Indian-brand coverage expansion. Classes are
+# overlay knowledge, clinician-review-pending; ATC omitted (None) where
+# not certain rather than guessed. Pair grades still require a DDInter /
+# curated-overlay row - presence here is recognition, never safety.
+KNOWN_SALTS.update({
+    "diphenhydramine": {"atc": "R06AA02", "classes": ["antihistamine", "sedative", "anticholinergic"]},
+    "chlorpheniramine": {"atc": "R06AB04", "classes": ["antihistamine", "sedative", "anticholinergic"]},
+    "phenylephrine": {"atc": "R01BA03", "classes": ["decongestant", "sympathomimetic"]},
+    "ranitidine": {"atc": "A02BA02", "classes": ["h2_blocker"]},
+    "norfloxacin": {"atc": "J01MA06", "classes": ["antibiotic", "fluoroquinolone", "qt_prolonging", "chelation"]},
+    "metronidazole": {"atc": "J01XD01", "classes": ["antibiotic", "antiprotozoal", "alcohol_interaction"]},
+    "albendazole": {"atc": "P02CA03", "classes": ["anthelmintic"]},
+    "folic acid": {"atc": "B03BB01", "classes": ["vitamin_supplement", "folate"]},
+    "ascorbic acid": {"atc": "A11GA01", "classes": ["vitamin_supplement", "vitamin_c"]},
+    "ambroxol": {"atc": "R05CB06", "classes": ["mucolytic"]},
+    "bromhexine": {"atc": "R05CB02", "classes": ["mucolytic"]},
+    "guaifenesin": {"atc": "R05CA03", "classes": ["expectorant"]},
+    "clavulanic acid": {"atc": "J01CR02", "classes": ["beta_lactamase_inhibitor"]},
+    "ammonium chloride": {"atc": None, "classes": ["expectorant"]},
+    "sodium citrate": {"atc": None, "classes": ["expectorant", "electrolyte"]},
+    "trisodium citrate": {"atc": None, "classes": ["electrolyte"]},
+    "aluminium hydroxide": {"atc": "A02AB01", "classes": ["antacid", "chelation"]},
+    "magnesium hydroxide": {"atc": "A02AA04", "classes": ["antacid", "chelation"]},
+    "magnesium aluminium silicate": {"atc": None, "classes": ["antacid", "chelation"]},
+    "simethicone": {"atc": "A03AX13", "classes": ["antiflatulent"]},
+    "sodium carboxymethylcellulose": {"atc": None, "classes": ["antacid_excipient"]},
+    "sodium chloride": {"atc": None, "classes": ["electrolyte"]},
+    "potassium chloride": {"atc": "A12BA01", "classes": ["electrolyte", "potassium_supplement", "lab_dependent_potassium"]},
+    "glucose": {"atc": None, "classes": ["electrolyte_solution_component"]},
+    "sodium bicarbonate": {"atc": "A02AH", "classes": ["antacid", "electrolyte"]},
+    "citric acid": {"atc": None, "classes": ["antacid_component"]},
+    "sodium carbonate": {"atc": None, "classes": ["antacid_component", "electrolyte"]},
+    "thiamine": {"atc": "A11DA01", "classes": ["vitamin_supplement"]},
+    "riboflavin": {"atc": "A11HA04", "classes": ["vitamin_supplement"]},
+    "pyridoxine": {"atc": "A11HA02", "classes": ["vitamin_supplement"]},
+    "niacinamide": {"atc": "A11HA01", "classes": ["vitamin_supplement"]},
+    "calcium pantothenate": {"atc": None, "classes": ["vitamin_supplement"]},
+    "pantothenic acid": {"atc": "A11HA31", "classes": ["vitamin_supplement"]},
+    "biotin": {"atc": "A11HA05", "classes": ["vitamin_supplement"]},
+    "cyanocobalamin": {"atc": "B03BA01", "classes": ["vitamin_supplement"]},
+    "methylcobalamin": {"atc": None, "classes": ["vitamin_supplement"]},
+    "l-methylfolate calcium": {"atc": None, "classes": ["vitamin_supplement", "folate"]},
+    "pyridoxal-5-phosphate": {"atc": None, "classes": ["vitamin_supplement"]},
+    "vitamin a": {"atc": "A11CA01", "classes": ["vitamin_supplement"]},
+    "vitamin e": {"atc": "A11HA03", "classes": ["vitamin_supplement"]},
+    "zinc": {"atc": "A12CB01", "classes": ["mineral_supplement", "chelation"]},
+    "magnesium": {"atc": "A12CC", "classes": ["mineral_supplement", "chelation"]},
+    "manganese": {"atc": None, "classes": ["mineral_supplement"]},
+    "iodine": {"atc": None, "classes": ["mineral_supplement"]},
+    "copper": {"atc": None, "classes": ["mineral_supplement"]},
+    "selenium": {"atc": "A12CE02", "classes": ["mineral_supplement"]},
+    "chromium": {"atc": None, "classes": ["mineral_supplement"]},
+    "grape seed extract": {"atc": None, "classes": ["botanical_extract"]},
+    "propyphenazone": {"atc": "N02BB04", "classes": ["analgesic_antipyretic", "pyrazolone"]},
+    "menthol": {"atc": None, "classes": ["cough_cold_component"]},
+})
+
+# Spelling / salt-form bridges into the canonical names above.
+_CANONICAL.update({
+    "guaiphenesin": "guaifenesin",
+    "clavulanate": "clavulanic acid",
+    "potassium clavulanate": "clavulanic acid",
+    "nicotinamide": "niacinamide",
+    "vitamin c": "ascorbic acid",
+    "vitamin d3": "cholecalciferol",
+    "vitamin b12": "cyanocobalamin",
+    "cobalamin": "cyanocobalamin",
+    "dried aluminium hydroxide": "aluminium hydroxide",
+    "activated dimethicone": "simethicone",
+    "dimethicone": "simethicone",
+})
+
+# Generic words users actually type that are NOT a specific salt. They
+# resolve to the usual salt but ALWAYS confirm-required: the form/dose
+# on the strip decides (e.g. calcium carbonate vs citrate, ferrous
+# sulfate vs fumarate, cholecalciferol vs ergocalciferol).
+GENERIC_ALIASES: dict[str, dict[str, Any]] = {
+    "vitamin d": {"inn": "cholecalciferol",
+                  "note": "'Vitamin D' assumed cholecalciferol (D3); ergocalciferol (D2) and dose/IU unverified - confirm strip."},
+    "calcium": {"inn": "calcium carbonate",
+                "note": "'Calcium' assumed calcium carbonate; salt form (carbonate/citrate) and elemental dose unverified - confirm strip."},
+    "ferrous": {"inn": "ferrous sulfate",
+                "note": "'Ferrous' assumed ferrous sulfate; salt form (sulfate/fumarate/gluconate) and elemental iron dose unverified - confirm strip."},
+    "folate": {"inn": "folic acid",
+               "note": "'Folate' assumed folic acid; form (folic acid vs methylfolate) and dose unverified - confirm strip."},
+    "insulin": {"inn": "insulin",
+                "note": "Insulin type (regular/glargine/aspart/mixed), concentration and dose unverified - confirm vial/pen."},
+}
+
+
 def _key(name: str) -> str:
     """Lookup key: lower, collapse separators, keep alphanumerics."""
     return re.sub(r"[^a-z0-9]+", "", str(name).lower())
@@ -464,6 +554,12 @@ def _normalise_brand_entry(entry: Any) -> dict[str, Any] | None:
         or entry.get("frequency_per_day"),
         "frequency_is_assumption": bool(entry.get("frequency_is_assumption")),
         "note": entry.get("note"),
+        # Variant-ambiguous brands (Saridon, Wikoryl, Ascoril...): salts
+        # are the common-variant composition, but the strip variant must
+        # be confirmed before any dose/safety conclusion.
+        "confirm_required": bool(entry.get("confirm_required")),
+        "composition_source": entry.get("source") or entry.get("composition_source"),
+        "aliases": [str(a) for a in (entry.get("aliases") or [])],
     }
 
 
@@ -486,6 +582,11 @@ def _load_one_map(path: Path, label: str) -> dict[str, dict[str, Any]]:
         if norm:
             out[_key(brand)] = {"brand": str(brand),
                                 "brand_map_source": label, **norm}
+    # Aliases point at the same entry; a real brand key always wins over
+    # another entry's alias.
+    for entry in list(out.values()):
+        for alias in entry.get("aliases") or []:
+            out.setdefault(_key(alias), entry)
     return out
 
 
@@ -554,6 +655,34 @@ def _brand_result(name, hit, freq, dose_override, *, brand_label=None,
         "frequency_is_assumption": bool(
             freq is None and hit.get("frequency_is_assumption")),
         "note": note,
+        "confirm_required": bool(hit.get("confirm_required")),
+        "composition_source": hit.get("composition_source"),
+    }
+
+
+_FORM_WORDS = {
+    "tablet", "tablets", "capsule", "capsules", "syrup", "suspension",
+    "injection", "cream", "gel", "drops", "inhaler", "tab", "cap",
+    "sr", "er", "pr", "xl", "dt", "strip", "bottle",
+}
+
+
+def _strip_form_words(name: str) -> str:
+    """'Benadryl Syrup' / 'Dolo 650 Tablet' -> base name. Only trailing
+    dosage-form words; variant letters (SP, GP, LC, H) are never stripped."""
+    parts = re.split(r"[\s\-]+", name.strip())
+    while len(parts) > 1 and parts[-1].lower().strip(".") in _FORM_WORDS:
+        parts.pop()
+    return " ".join(parts)
+
+
+def _salt_dict(inn: str, dose_mg: float | None, source_brand: Any) -> dict[str, Any]:
+    known = KNOWN_SALTS.get(inn, {})
+    return {
+        "inn": inn, "usan": usan_name(inn), "atc": known.get("atc"),
+        "dose_mg": dose_mg, "dose_iu": None,
+        "classes": list(known.get("classes", [])),
+        "source_brand": source_brand,
     }
 
 
@@ -613,11 +742,69 @@ def resolve_input(item: Any, brand_map: dict[str, dict[str, Any]]) -> dict[str, 
             "note": ("Combination generic decomposed to component salts; "
                      "strength per component unverified - verify strip."),
             "brand_map_source": "combination generic (component salts)",
+            "confirm_required": True, "composition_source": None,
         }
 
     hit = brand_map.get(_key(name))
     if hit:
         return _brand_result(name, hit, freq, dose_override)
+
+    # Dosage-form words: "Benadryl Syrup", "Dolo 650 Tablet".
+    stripped = _strip_form_words(name)
+    if stripped and _key(stripped) != _key(name):
+        retry = resolve_input(
+            {"name": stripped, "frequency_per_day": freq,
+             "dose_mg": dose_override}, brand_map)
+        if retry["mapping_status"] != "UNMAPPED":
+            retry["input"] = name
+            return retry
+
+    # FDC written as salts: "amoxicillin + clavulanic acid",
+    # "telmisartan/hydrochlorothiazide", "paracetamol 500 + caffeine 50".
+    # Every component must be a known salt/alias - a partial split is
+    # never silently accepted.
+    if "+" in name or "/" in name:
+        parts = [p.strip() for p in re.split(r"[+/]", name) if p.strip()]
+        if len(parts) >= 2:
+            salts, ok = [], True
+            for part in parts:
+                pm = _DOSE_RE.match(part)
+                base_part = pm.group(1) if pm else part
+                dose = (_parse_dose_mg(f"{pm.group(2)}{pm.group(3) or 'mg'}")
+                        if pm else None)
+                alias = GENERIC_ALIASES.get(
+                    re.sub(r"\s+", " ", base_part.strip().lower()))
+                inn_part = alias["inn"] if alias else canonical_salt(base_part)
+                if inn_part not in KNOWN_SALTS:
+                    ok = False
+                    break
+                salts.append(_salt_dict(inn_part, dose, name))
+            if ok:
+                return {
+                    "input": name, "brand": name, "mapping_status": "MAPPED",
+                    "salts": salts,
+                    "frequency_per_day": freq if freq is not None else 1,
+                    "frequency_is_assumption": False,
+                    "note": ("Combination split into component salts; "
+                             "per-component strength unverified unless "
+                             "printed - verify strip."),
+                    "brand_map_source": "combination generic split (component salts)",
+                    "confirm_required": False, "composition_source": None,
+                }
+
+    # Generic word -> usual salt, always confirm-required (see
+    # GENERIC_ALIASES). Insulin is also a known salt; the alias path
+    # wins so the type-unverified warning is never lost.
+    alias = GENERIC_ALIASES.get(lowered)
+    if alias:
+        return {
+            "input": name, "brand": None, "mapping_status": "MAPPED_SALT",
+            "salts": [_salt_dict(alias["inn"], dose_override, None)],
+            "frequency_per_day": freq if freq is not None else 1,
+            "frequency_is_assumption": False, "note": alias["note"],
+            "brand_map_source": None,
+            "confirm_required": True, "composition_source": None,
+        }
 
     # Brand + trailing strength: strip ONLY the numeric strength, retry.
     sm = _STRENGTH_RE.match(name)
@@ -688,11 +875,31 @@ def resolve_input(item: Any, brand_map: dict[str, dict[str, Any]]) -> dict[str, 
             "frequency_per_day": freq if freq is not None else 1,
             "frequency_is_assumption": False, "note": None,
             "brand_map_source": None,
+            "confirm_required": False, "composition_source": None,
         }
 
+    # UNMAPPED, but never a dead end: fuzzy suggestions for the user to
+    # confirm. A suggestion is NEVER auto-resolved into a salt.
+    suggestions: list[dict[str, Any]] = []
+    try:
+        from src.normalization.search import search_drugs
+        suggestions = [
+            {"name": s["name"], "match_type": s["match_type"],
+             "salts": s["salts"], "confirm_required": True}
+            for s in search_drugs(name, brand_map=brand_map, limit=5)
+            if s["match_type"] in ("fuzzy", "prefix", "substring")
+        ]
+    except Exception:
+        suggestions = []
     return {
         "input": name, "brand": None, "mapping_status": "UNMAPPED", "salts": [],
         "frequency_per_day": freq if freq is not None else 1,
-        "frequency_is_assumption": False, "note": None,
+        "frequency_is_assumption": False,
+        "note": ("Could not be resolved offline. Suggestions below are "
+                 "fuzzy matches only - confirm the exact strip before "
+                 "any evaluation." if suggestions else
+                 "Could not be resolved offline; no close match found."),
         "brand_map_source": None,
+        "confirm_required": True, "composition_source": None,
+        "suggestions": suggestions,
     }

@@ -43,7 +43,14 @@ Lexicon source order:
      provenance labelled "demo_seed_only".
 Demo-seed brands are always merged in (demo_seed_priority) so the demo
 strips resolve salts even against a bare brand-base lexicon; priority is
-a tie-break only and never manufactures margin.
+a tie-break only and never manufactures margin. The curated overlay
+(data/ocr_curated_overlay.json) and the hand-curated top-brand table
+(src/ocr/top_brands.py: the 26 most-used brands + their strength/
+variant siblings) merge the same way, so top brands resolve even when
+the gitignored lexicon DB is absent. An exact full-name match with
+margin >= 8 auto-accepts even when strength siblings exist; curated
+lookalike families, dropped/mismatched variant tokens, and close
+rivals (margin < 8) still force verify.
 
 Performance: trigram inverted index + first-token family index; matching
 against 250k brand bases is <500 ms warm (index build is separate --
@@ -103,9 +110,45 @@ def _fold_token(tok: str) -> str:
     return s
 
 
+_GLUED_STRENGTH_RE = re.compile(r"^([A-Za-z]{2,})(\d{2,})$")
+_GLUED_VARIANT_DIGIT_RE = re.compile(r"^([A-Za-z]{2,3})(\d)$")
+_GLUED_CONFUSED_STRENGTH_RE = re.compile(r"^([A-Za-z]{2,})(\d{1,3}[OoIlSB]+)$")
+_CONFUSED_DIGIT_RE = re.compile(r"^\d[\dOoIlSB]*[OoIlSB]$")
+_CONFUSED_DIGIT_MAP = str.maketrans(
+    {"O": "0", "o": "0", "I": "1", "l": "1", "S": "5", "B": "8"})
+
+
 def _tokens(text: str) -> list[str]:
-    """Split on hyphen/space/punctuation, lowercase. Strength kept."""
-    return [t.lower() for t in _TOKEN_RE.findall(str(text))]
+    """Split on hyphen/space/punctuation, lowercase. Strength kept.
+
+    Foil print glues brand+strength ("DOLO650", "Ecosprin75", "GP1")
+    and OCR confuses strength glyphs ("Dolo 65O", "Atorva 2O"): split
+    a trailing strength off a >=2-letter head and map confusable
+    letters inside a mostly-digit token back to digits, so the span
+    carries the same variant tokens as the spaced printing. A digit
+    embedded BETWEEN letters ("C0mbiflam", "Combif1am") is NOT split:
+    it folds to its letter twin in _fold_token.
+    """
+    return [tok for _display, tok in _token_pairs(text)]
+
+
+def _token_pairs(text: str) -> list[tuple[str, str]]:
+    """(display, normalised token) pairs; display keeps OCR casing."""
+    out: list[tuple[str, str]] = []
+    for chunk in _TOKEN_RE.findall(str(text)):
+        if _CONFUSED_DIGIT_RE.match(chunk):
+            out.append((chunk, chunk.translate(_CONFUSED_DIGIT_MAP)))
+            continue
+        m = _GLUED_CONFUSED_STRENGTH_RE.match(chunk) \
+            or _GLUED_STRENGTH_RE.match(chunk) \
+            or _GLUED_VARIANT_DIGIT_RE.match(chunk)
+        if m:
+            out.append((m.group(1), m.group(1).lower()))
+            out.append((m.group(2),
+                        m.group(2).translate(_CONFUSED_DIGIT_MAP)))
+            continue
+        out.append((chunk, chunk.lower()))
+    return out
 
 
 def _folded_compact(text: str) -> str:
@@ -400,7 +443,8 @@ class LexiconIndex:
                 seen[e.folded] = e
             elif prev.salts and e.salts and \
                     _inn_set(prev) != _inn_set(e) \
-                    and prev.source not in ("demo_seed", "curated_overlay"):
+                    and prev.source not in ("demo_seed", "curated_overlay",
+                                            "curated_top_brands"):
                 # Same brand name, different compositions in the lexicon
                 # (different makers): never silently keep one. Demo-seed
                 # and cited curated-overlay entries are authoritative
@@ -596,8 +640,7 @@ def _entries_bulk_db(db_path: Any) -> list[_Entry]:
     """
     import sqlite3
     try:
-        conn = sqlite3.connect(
-            f"{Path(db_path).resolve().as_uri()}?mode=ro", uri=True)
+        conn = sqlite3.connect(f"file:{db_path}?mode=ro", uri=True)
         try:
             rows = conn.execute(
                 "SELECT name, brand_base, salts_json FROM medicines "
@@ -760,16 +803,33 @@ def _load_entries(lexicon: Any, demo_seed_priority: bool,
     seed = _demo_seed_entries()
     salts = _salt_entries()
     overlay = _overlay_entries(overlay_path)
-    # Overlay after demo seed, before bulk lexicon: cited compositions
-    # win dedupe over scrape rows for the same folded brand.
+    top = _top_brand_entries()
+    # Overlay + curated top brands after demo seed, before bulk
+    # lexicon: cited compositions win dedupe over scrape rows for the
+    # same folded brand, and the 26 most-used brands resolve even when
+    # the gitignored lexicon DB is absent (demo_seed_only mode).
     # Salt-name entries before bulk lexicon: a composition line
     # ("Paracetamol 325mg") must surface as kind="salt", not as a
     # lexicon brand product that happens to share the salt's name.
     if demo_seed_priority:
-        merged = seed + overlay + salts + entries
+        merged = seed + overlay + top + salts + entries
     else:
-        merged = entries + seed + overlay + salts
+        merged = entries + seed + overlay + top + salts
     return merged, provenance
+
+
+def _top_brand_entries() -> list[_Entry]:
+    """Hand-curated top-brand table (src/ocr/top_brands.py)."""
+    try:
+        from src.ocr.top_brands import TOP_BRAND_ENTRIES
+    except Exception:
+        return []
+    out: list[_Entry] = []
+    for rec in TOP_BRAND_ENTRIES:
+        for entry in _entry_from_any(rec, "curated_top_brands"):
+            entry.source = "curated_top_brands"
+            out.append(entry)
+    return out
 
 
 # Index cache: default lexicon (invalidated when lexicon.py / seed /
@@ -883,8 +943,9 @@ def _spans(ocr_lines: Iterable[str],
     spans: list[_Span] = []
     seen: set[tuple[int, int, int]] = set()
     for li, line in enumerate(ocr_lines):
-        raw_tokens = _TOKEN_RE.findall(str(line))
-        toks = [t.lower() for t in raw_tokens]
+        pairs = _token_pairs(str(line))
+        raw_tokens = [d for d, _t in pairs]
+        toks = [t for _d, t in pairs]
         conf = confidences[li] if confidences and li < len(confidences) \
             else None
         for start in range(len(toks)):
@@ -926,6 +987,41 @@ def _spans(ocr_lines: Iterable[str],
                     folded="".join(_fold_token(t) for t in window),
                     confidence=conf,
                 ))
+    # Cross-line variant join: foil layout + OCR line splitting puts
+    # the strength/suffix on its own line ("Dolo" / "650", measured
+    # 25 Dec 2026: bare "Dolo" topped at Dolo MF, the wrong variant).
+    # Join a line-final brand token with a next-line-initial variant
+    # token (digit strength or short suffix) as one span anchored on
+    # the brand line, so span-overlap logic still treats it as the
+    # same mention. Confidence is the weaker of the two lines.
+    lines_list = list(ocr_lines)
+    for li in range(len(lines_list) - 1):
+        cur = _token_pairs(str(lines_list[li]))
+        nxt = _token_pairs(str(lines_list[li + 1]))
+        if not cur or not nxt:
+            continue
+        head_display, head = cur[-1]
+        tail_display, tail = nxt[0]
+        if len(head) < 3 or not head.isalpha() \
+                or head in STOPWORDS or head in MANUFACTURERS \
+                or head in _VARIANT_HEAD_BLOCK:
+            continue
+        if not (tail.isdigit() or tail in _VARIANT_HEAD_BLOCK):
+            continue
+        confs = [c for c in (
+            confidences[li] if confidences and li < len(confidences)
+            else None,
+            confidences[li + 1]
+            if confidences and li + 1 < len(confidences) else None)
+            if c is not None]
+        window = [head, tail]
+        spans.append(_Span(
+            line=li, start=len(cur) - 1, end=len(cur),
+            text=f"{head_display} {tail_display}",
+            tokens=window,
+            folded="".join(_fold_token(t) for t in window),
+            confidence=min(confs) if confs else None,
+        ))
     return spans
 
 
@@ -939,7 +1035,12 @@ def _variant_flags(entry: _Entry, span: _Span) -> list[str]:
     span_folded_tokens = [_fold_token(t) for t in span.tokens]
     span_variants = [t for t in span_folded_tokens[1:] if _is_variant_token(t)]
     brand_variants = list(entry.variant_tokens)
-    missing = [v for v in brand_variants if v not in span_folded_tokens]
+    # Glued printing ("Pand", "MontairLC", "ZerodolP"): the variant
+    # token is inside the single span token, not beside it. Exact
+    # folded-compact equality proves every variant glyph is present.
+    exact_compact = span.folded == entry.folded
+    missing = [] if exact_compact else [
+        v for v in brand_variants if v not in span_folded_tokens]
     if missing:
         flags.append(f"variant_missing:{','.join(missing)}")
     for v in span_variants:
@@ -1147,6 +1248,8 @@ def _composition_like(line_tokens: list[list[str]], span: _Span,
 _KNOWN_LOOKALIKE_FAMILIES: tuple[tuple[str, ...], ...] = (
     ("Zerodol-P", "Zerodol-SP"),
     ("Ecosprin", "Ecosprin-AV"),
+    ("Ecosprin 75", "Ecosprin-AV 75"),
+    ("Telma 40", "Telma-H 40"),
     ("Glycomet-GP 1", "Glycomet-GP 2"),
     ("Telma", "Telma-H"),
     ("Dolo-650", "Dolo MF"),
@@ -1183,7 +1286,7 @@ def match_medicines(ocr_lines: Any,
     merged) so callers confirm-all instead of evaluating a subset.
     """
     lines, confidences = _parse_lines(ocr_lines)
-    line_tokens = [[t.lower() for t in _TOKEN_RE.findall(l)] for l in lines]
+    line_tokens = [_tokens(l) for l in lines]
     index = _index_for(lexicon, demo_seed_priority, overlay_path)
 
     # Per-span ranked matches: span_key -> [(entry_idx, score, span)]
@@ -1284,11 +1387,16 @@ def match_medicines(ocr_lines: Any,
         # Extra variant token beside the span ("Combiflam Plus" ->
         # bare Combiflam): the ignored token distinguishes a variant.
         top_flags += _adjacent_variant_flags(line_tokens, span, top_entry)
-        # Lookalike-family ambiguity: a sibling variant scoring >=85
-        # (GP 1 vs GP 2 = 90.9, margin 9.1 would otherwise auto-accept)
-        # or a task-known sibling forces verify regardless of margin.
+        # Lookalike-family ambiguity: a task-known sibling (GP 1 vs
+        # GP 2, Telma vs Telma-H, Dolo-650 vs Dolo MF) forces verify
+        # regardless of margin. A generic same-family rival only
+        # blocks when it is actually close (margin < AUTO_MARGIN,
+        # e.g. Zerodol-P vs -SP at 5.9): an exact full-name match
+        # (Atorva 20, Augmentin 625, Montair-LC) with margin >= 8
+        # auto-accepts, or no strength brand could ever auto-accept
+        # once its siblings are in the lexicon (Lane C, 25 Dec 2026).
         siblings = _known_siblings(top_entry.brand)
-        family_rival = any(
+        family_rival = margin < AUTO_MARGIN and any(
             index.entries[i].first_token == top_entry.first_token
             and score >= 85.0
             for i, score in hits[1:])
@@ -1541,9 +1649,14 @@ def match_medicines(ocr_lines: Any,
     candidates = list(deduped.values())
     # Actionable candidates first, mention tops before runner-ups (a
     # second strip's top must never be capped out by first-strip
-    # lookalikes), synthetic placeholders last.
+    # lookalikes), synthetic placeholders last. Brand mentions rank
+    # above composition-line salt mentions at equal standing: the
+    # strip's brand is the recognised medicine, its salt line is
+    # supporting evidence (before this, "Acitrom / Acenocoumarol 2mg"
+    # topped at the salt and the brand looked unrecognised).
     candidates.sort(key=lambda c: (c.pop("_synthetic", False),
                                    not c.pop("_mention_top", False),
+                                   0 if c["kind"] == "brand" else 1,
                                    -c["score"]))
     candidates = candidates[:_MAX_CANDIDATES_OUT]
     cand_by_brand = {(_folded_compact(c["brand"]),
@@ -1751,7 +1864,7 @@ def _dose_after(lines: list[str], span: _Span) -> float | None:
     """Strength stated right after the matched span on the same line."""
     if span.line >= len(lines):
         return None
-    tail = " ".join(_TOKEN_RE.findall(lines[span.line])[span.end:span.end + 3])
+    tail = " ".join(_tokens(lines[span.line])[span.end:span.end + 3])
     m = _DOSE_RE.search(tail + " mg") if tail else None
     if m and re.match(r"\d", tail):
         try:

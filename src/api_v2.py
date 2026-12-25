@@ -44,6 +44,7 @@ UNASSESSED_BANNER = "UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)
 FALLBACK_VERSION = "fallback-rules-1"
 
 router = APIRouter(tags=["ladip-v2-demo"])
+logger = logging.getLogger(__name__)
 
 # Body-size caps (reaudit-02 P1-3). Enforced in ASGI middleware BEFORE
 # FastAPI/pydantic parse anything: declared content-length is checked
@@ -707,6 +708,31 @@ def _attach_openfda(result: dict[str, Any]) -> None:
 # --------------------------------------------------------------------------
 # Evaluate endpoint
 # --------------------------------------------------------------------------
+@router.get("/api/v1/demo/search")
+@router.get("/api/demo/search")
+def demo_search(q: str = "", limit: int = 10) -> dict[str, Any]:
+    """Medicine name search: exact/alias/salt/prefix/fuzzy over brand map.
+
+    Fuzzy hits are suggestions with confirm_required=True, never an
+    automatic resolution. Empty results still return an explicit
+    UNASSESSED-style message instead of a blank screen.
+    """
+    from src.normalization.search import search_drugs
+
+    query = str(q or "").strip()[:80]
+    hits = search_drugs(query, limit=max(1, min(int(limit or 10), 25))) if query else []
+    return {
+        "query": query,
+        "results": hits,
+        "count": len(hits),
+        "message": None if hits else (
+            "No match in database — UNASSESSED, not evidence of safety. "
+            "Check the exact strip name or ask a pharmacist."
+        ),
+        "disclaimer": DISCLAIMER,
+    }
+
+
 @router.post("/api/v1/demo/evaluate")
 @router.post("/api/demo/evaluate")
 def demo_evaluate(req: DemoEvaluateRequest) -> dict[str, Any]:
@@ -845,7 +871,9 @@ try:
         # LADIP_OCR_WARMUP=0 disables (tests).
         _ocr_warmup()
 except Exception:  # pragma: no cover - OCR surface is optional at import
-    pass
+    # Never swallow this silently: a missing dependency otherwise looks
+    # like mysterious 404s in the hall instead of a startup error.
+    logger.exception("OCR router failed to mount; /demo/scan-* unavailable")
 
 # Hybrid voice endpoints (src/api_voice.py). Defensive mount like OCR.
 try:
@@ -853,5 +881,4 @@ try:
 
     router.include_router(_voice_router)
 except Exception:  # pragma: no cover - voice surface optional at import
-    logging.getLogger(__name__).exception(
-        "Failed to mount api_voice router; voice endpoints unavailable")
+    logger.exception("Voice router failed to mount; /demo/voice-* unavailable")

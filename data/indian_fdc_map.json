@@ -1,0 +1,777 @@
+{
+  "_meta": {
+    "purpose": "Top Indian brand -> salt map for search/resolve/evaluate coverage (Lane B, 2026-12-25). Merged over data/demo_fdc_seed.json by load_brand_map(); this file wins per-brand.",
+    "rules": [
+      "confirm_required=true: common-variant composition shown, strip variant/form/dose MUST be confirmed before dose or safety conclusions; engine flags it UNASSESSED.",
+      "dose_mg=null: strength unverified or variant-dependent - never assumed.",
+      "Compositions are clinician-review-pending; source per brand. Verify against the physical strip/pack before clinical use.",
+      "Syrup doses are per 5ml and ORS doses per litre where the note says so - not per tablet."
+    ],
+    "checked_on": "2026-12-25"
+  },
+  "brands": {
+    "Crocin": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": null
+        }
+      ],
+      "note": "Variant-dependent: Crocin Advance 500mg / Pain Relief 650mg+caffeine / Cold & Flu combos differ. Bare 'Crocin' dose and co-salts unverified - confirm exact strip.",
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)",
+      "confirm_required": true
+    },
+    "Crocin Advance": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 500
+        }
+      ],
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Crocin Pain Relief": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 650
+        },
+        {
+          "inn": "caffeine",
+          "dose_mg": 50
+        }
+      ],
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Brufen": {
+      "salts": [
+        {
+          "inn": "ibuprofen",
+          "dose_mg": null
+        }
+      ],
+      "note": "Ibuprofen; 400mg is the common adult strip, strength unverified - verify strip.",
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Saridon": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": null
+        },
+        {
+          "inn": "caffeine",
+          "dose_mg": 50
+        }
+      ],
+      "note": "Variant trap: paracetamol 250/500/650mg by variant and propyphenazone present only in Saridon Head & Body. Bare 'Saridon' must confirm variant before cumulative paracetamol math.",
+      "source": "data/ocr_curated_overlay.json Saridon variants (Apollo/PharmEasy, checked 2026-12-23)",
+      "confirm_required": true
+    },
+    "New Saridon": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 500
+        },
+        {
+          "inn": "caffeine",
+          "dose_mg": 50
+        }
+      ],
+      "source": "data/ocr_curated_overlay.json (Apollo, 2026-12-23)"
+    },
+    "Saridon Head & Body": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 250
+        },
+        {
+          "inn": "propyphenazone",
+          "dose_mg": 150
+        },
+        {
+          "inn": "caffeine",
+          "dose_mg": 50
+        }
+      ],
+      "source": "data/ocr_curated_overlay.json (Apollo/PharmEasy, 2026-12-23)"
+    },
+    "Saridon Advance": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 650
+        },
+        {
+          "inn": "caffeine",
+          "dose_mg": 50
+        }
+      ],
+      "note": "Source inconsistency on propyphenazone flagged in overlay - verify strip.",
+      "source": "data/ocr_curated_overlay.json (Apollo, 2026-12-23)",
+      "confirm_required": true
+    },
+    "Disprin": {
+      "salts": [
+        {
+          "inn": "aspirin",
+          "dose_mg": 325
+        }
+      ],
+      "note": "India Disprin Regular 325mg; effervescent excipients are not actives. Not low-dose Ecosprin.",
+      "source": "data/ocr_curated_overlay.json (checked 2026-12-23)"
+    },
+    "Anacin": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 500
+        },
+        {
+          "inn": "caffeine",
+          "dose_mg": null
+        }
+      ],
+      "note": "India Anacin = paracetamol+caffeine (NOT US aspirin+caffeine). Caffeine dose conflicts across listings (30 vs 50mg) - dose unverified, confirm strip.",
+      "source": "Indian listings checked 2026-12-25 (Pfizer India Anacin 50/500 and Practo 30/500 conflict)",
+      "confirm_required": true
+    },
+    "Sinarest": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 500
+        },
+        {
+          "inn": "phenylephrine",
+          "dose_mg": 10
+        },
+        {
+          "inn": "chlorpheniramine",
+          "dose_mg": 2
+        }
+      ],
+      "note": "Sinarest New tablet composition; syrup/LP variants differ - verify form.",
+      "source": "Indian cold-tablet listings checked 2026-12-25 (Centaur Sinarest New)",
+      "aliases": [
+        "Sinarest New"
+      ]
+    },
+    "Wikoryl": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 500
+        },
+        {
+          "inn": "chlorpheniramine",
+          "dose_mg": 2
+        },
+        {
+          "inn": "phenylephrine",
+          "dose_mg": null
+        }
+      ],
+      "note": "Phenylephrine strength conflicts across listings/variants (5 vs 10mg; 325 DT variant also exists) - dose unverified, confirm strip.",
+      "source": "Alembic Wikoryl listings checked 2026-12-25 (Practo/CTRI 5mg vs Medkart 10mg conflict)",
+      "confirm_required": true
+    },
+    "Cheston Cold": {
+      "salts": [
+        {
+          "inn": "cetirizine",
+          "dose_mg": 5
+        },
+        {
+          "inn": "paracetamol",
+          "dose_mg": 325
+        },
+        {
+          "inn": "phenylephrine",
+          "dose_mg": 10
+        }
+      ],
+      "note": "Tablet composition; Cheston Cold Total and syrup differ.",
+      "source": "Cipla Cheston Cold listings checked 2026-12-25 (Apollo/Medkart/Practo)"
+    },
+    "D'Cold Total": {
+      "salts": [
+        {
+          "inn": "paracetamol",
+          "dose_mg": 500
+        },
+        {
+          "inn": "caffeine",
+          "dose_mg": 32
+        },
+        {
+          "inn": "phenylephrine",
+          "dose_mg": 10
+        }
+      ],
+      "source": "Reckitt D'Cold Total listings checked 2026-12-25 (Practo/PharmEasy)",
+      "aliases": [
+        "D Cold Total",
+        "DCold Total"
+      ]
+    },
+    "Benadryl": {
+      "salts": [
+        {
+          "inn": "diphenhydramine",
+          "dose_mg": 14.08
+        },
+        {
+          "inn": "ammonium chloride",
+          "dose_mg": 138
+        },
+        {
+          "inn": "sodium citrate",
+          "dose_mg": 57.03
+        }
+      ],
+      "note": "Per 5ml cough syrup (ethanol 5% v/v excipient). Benadryl DR / dry-cough variants have different actives - confirm exact bottle.",
+      "source": "https://www.benadryl.co.in/important-product-information (checked 2026-12-25)",
+      "confirm_required": true,
+      "aliases": [
+        "Benadryl Cough Formula",
+        "Benadryl Syrup"
+      ]
+    },
+    "Corex": {
+      "salts": [
+        {
+          "inn": "codeine",
+          "dose_mg": 10
+        },
+        {
+          "inn": "chlorpheniramine",
+          "dose_mg": 4
+        }
+      ],
+      "note": "Per 5ml syrup. Corex DX (dextromethorphan-based) is a different formulation - confirm exact bottle. Codeine: sedative/opioid.",
+      "source": "Corex listings checked 2026-12-25 (chlorpheniramine 4mg + codeine phosphate 10mg/5ml)",
+      "confirm_required": true
+    },
+    "Ascoril": {
+      "salts": [
+        {
+          "inn": "salbutamol",
+          "dose_mg": null
+        },
+        {
+          "inn": "bromhexine",
+          "dose_mg": null
+        },
+        {
+          "inn": "guaifenesin",
+          "dose_mg": null
+        }
+      ],
+      "note": "Bare 'Ascoril' is variant-ambiguous: expectorant (salbutamol+bromhexine+guaifenesin) vs Ascoril LS (levosalbutamol+ambroxol+guaifenesin) vs Ascoril C (codeine+chlorpheniramine) vs Ascoril D. Doses unverified - confirm exact bottle.",
+      "source": "Ascoril variant listings checked 2026-12-25",
+      "confirm_required": true
+    },
+    "Ascoril LS": {
+      "salts": [
+        {
+          "inn": "levosalbutamol",
+          "dose_mg": null
+        },
+        {
+          "inn": "ambroxol",
+          "dose_mg": null
+        },
+        {
+          "inn": "guaifenesin",
+          "dose_mg": null
+        }
+      ],
+      "note": "Doses per 5ml unverified in this map - confirm bottle.",
+      "source": "Ascoril LS listings checked 2026-12-25",
+      "confirm_required": true
+    },
+    "Ascoril C": {
+      "salts": [
+        {
+          "inn": "codeine",
+          "dose_mg": 10
+        },
+        {
+          "inn": "chlorpheniramine",
+          "dose_mg": 4
+        }
+      ],
+      "note": "Per 5ml syrup.",
+      "source": "Medkart Ascoril C listing checked 2026-12-25"
+    },
+    "Mucolite": {
+      "salts": [
+        {
+          "inn": "ambroxol",
+          "dose_mg": 30
+        }
+      ],
+      "source": "Dr Reddy's Mucolite listings checked 2026-12-25 (ambroxol 30mg tablet)"
+    },
+    "Pan-D": {
+      "salts": [
+        {
+          "inn": "pantoprazole",
+          "dose_mg": 40
+        },
+        {
+          "inn": "domperidone",
+          "dose_mg": 30
+        }
+      ],
+      "note": "Domperidone is QT-prolonging - pair coverage matters.",
+      "source": "https://www.alkemlabs.com/pdf/adverse/PAN%20D.pdf (checked 2026-12-25)",
+      "aliases": [
+        "Pan D"
+      ]
+    },
+    "Pan 40": {
+      "salts": [
+        {
+          "inn": "pantoprazole",
+          "dose_mg": 40
+        }
+      ],
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Rantac": {
+      "salts": [
+        {
+          "inn": "ranitidine",
+          "dose_mg": null
+        }
+      ],
+      "note": "Ranitidine; strength (150/300mg) unverified. Ranitidine was phased out in many markets over NDMA - confirm current strip/availability.",
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)",
+      "confirm_required": true
+    },
+    "Gelusil": {
+      "salts": [
+        {
+          "inn": "aluminium hydroxide",
+          "dose_mg": 250
+        },
+        {
+          "inn": "magnesium hydroxide",
+          "dose_mg": 250
+        },
+        {
+          "inn": "simethicone",
+          "dose_mg": 50
+        },
+        {
+          "inn": "magnesium aluminium silicate",
+          "dose_mg": 50
+        }
+      ],
+      "note": "Tablet composition shown; Gelusil gel/liquid formula and per-dose basis differ - confirm form. Antacid chelation/absorption interactions possible.",
+      "source": "Pfizer India Gelusil MPS product document (labeling.pfizer.com), checked 2026-12-23",
+      "confirm_required": true,
+      "aliases": [
+        "Gelusil MPS"
+      ]
+    },
+    "Gelusil MPS Tablet": {
+      "salts": [
+        {
+          "inn": "aluminium hydroxide",
+          "dose_mg": 250
+        },
+        {
+          "inn": "magnesium hydroxide",
+          "dose_mg": 250
+        },
+        {
+          "inn": "simethicone",
+          "dose_mg": 50
+        },
+        {
+          "inn": "magnesium aluminium silicate",
+          "dose_mg": 50
+        }
+      ],
+      "source": "Pfizer India Gelusil MPS product document (labeling.pfizer.com), checked 2026-12-23"
+    },
+    "Digene": {
+      "salts": [
+        {
+          "inn": "aluminium hydroxide",
+          "dose_mg": 300
+        },
+        {
+          "inn": "magnesium aluminium silicate",
+          "dose_mg": 50
+        },
+        {
+          "inn": "magnesium hydroxide",
+          "dose_mg": 25
+        },
+        {
+          "inn": "simethicone",
+          "dose_mg": 25
+        }
+      ],
+      "note": "Tablet composition shown; Digene gel/liquid formula and per-dose basis differ - confirm form. Antacid chelation/absorption interactions possible.",
+      "source": "Apollo Pharmacy Digene listing; Abbott/Railways registration PDF, checked 2026-12-23",
+      "confirm_required": true,
+      "aliases": [
+        "Digene Gel",
+        "Digene Tablet"
+      ]
+    },
+    "Digene Tablet": {
+      "salts": [
+        {
+          "inn": "aluminium hydroxide",
+          "dose_mg": 300
+        },
+        {
+          "inn": "magnesium aluminium silicate",
+          "dose_mg": 50
+        },
+        {
+          "inn": "magnesium hydroxide",
+          "dose_mg": 25
+        },
+        {
+          "inn": "simethicone",
+          "dose_mg": 25
+        }
+      ],
+      "source": "Apollo Pharmacy Digene listing; Abbott/Railways registration PDF, checked 2026-12-23"
+    },
+    "Augmentin 625": {
+      "salts": [
+        {
+          "inn": "amoxicillin",
+          "dose_mg": 500
+        },
+        {
+          "inn": "clavulanic acid",
+          "dose_mg": 125
+        }
+      ],
+      "source": "GSK India Augmentin 625 Duo prescribing information (checked 2026-12-25): amoxicillin 500mg + clavulanic acid 125mg",
+      "aliases": [
+        "Augmentin 625 Duo",
+        "Augmentin Duo 625"
+      ]
+    },
+    "Augmentin": {
+      "salts": [
+        {
+          "inn": "amoxicillin",
+          "dose_mg": null
+        },
+        {
+          "inn": "clavulanic acid",
+          "dose_mg": null
+        }
+      ],
+      "note": "Strength variant unverified (375/625/1g differ) - confirm strip.",
+      "source": "GSK India Augmentin prescribing information (checked 2026-12-25)",
+      "confirm_required": true
+    },
+    "Azithral 500": {
+      "salts": [
+        {
+          "inn": "azithromycin",
+          "dose_mg": 500
+        }
+      ],
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Allegra 120": {
+      "salts": [
+        {
+          "inn": "fexofenadine",
+          "dose_mg": 120
+        }
+      ],
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Montair-LC": {
+      "salts": [
+        {
+          "inn": "montelukast",
+          "dose_mg": 10
+        },
+        {
+          "inn": "levocetirizine",
+          "dose_mg": 5
+        }
+      ],
+      "source": "Cipla Montair-LC listings checked 2026-12-25 (montelukast 10mg + levocetirizine 5mg)",
+      "aliases": [
+        "Montair LC"
+      ]
+    },
+    "Montair": {
+      "salts": [
+        {
+          "inn": "montelukast",
+          "dose_mg": null
+        }
+      ],
+      "note": "Strength/form unverified; Montair-LC adds levocetirizine - confirm strip.",
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)",
+      "confirm_required": true
+    },
+    "Norflox": {
+      "salts": [
+        {
+          "inn": "norfloxacin",
+          "dose_mg": null
+        }
+      ],
+      "note": "Norfloxacin, commonly 400mg; some Norflox products add lactic acid bacillus - confirm strip.",
+      "source": "Norflox listings checked 2026-12-25",
+      "confirm_required": true
+    },
+    "Asthalin": {
+      "salts": [
+        {
+          "inn": "salbutamol",
+          "dose_mg": null
+        }
+      ],
+      "note": "Form unverified: inhaler 100mcg/puff vs tablet 2/4mg vs syrup - systemic exposure differs, confirm form/dose.",
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)",
+      "confirm_required": true
+    },
+    "Lasix": {
+      "salts": [
+        {
+          "inn": "furosemide",
+          "dose_mg": null
+        }
+      ],
+      "note": "Furosemide (frusemide); 40mg is the common tablet, strength/form unverified - verify strip.",
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Thyronorm": {
+      "salts": [
+        {
+          "inn": "levothyroxine",
+          "dose_mg": null
+        }
+      ],
+      "note": "Levothyroxine; dose is in mcg and strip-specific - verify strip strength in mcg.",
+      "source": "Standard Indian brand composition, clinician-review-pending; verify strip (checked 2026-12-25, Lane B)"
+    },
+    "Shelcal": {
+      "salts": [
+        {
+          "inn": "calcium carbonate",
+          "dose_mg": null
+        },
+        {
+          "inn": "cholecalciferol",
+          "dose_mg": null
+        }
+      ],
+      "note": "Bare 'Shelcal' assumed Shelcal-500 family (calcium carbonate + vitamin D3); Shelcal HD/XT differ and doses unverified - confirm strip.",
+      "source": "data/ocr_curated_overlay.json Shelcal-500 (checked 2026-12-23)",
+      "confirm_required": true
+    },
+    "ORS": {
+      "salts": [
+        {
+          "inn": "sodium chloride",
+          "dose_mg": 2600
+        },
+        {
+          "inn": "glucose",
+          "dose_mg": 13500
+        },
+        {
+          "inn": "potassium chloride",
+          "dose_mg": 1500
+        },
+        {
+          "inn": "trisodium citrate",
+          "dose_mg": 2900
+        }
+      ],
+      "note": "WHO reduced-osmolarity ORS per litre of solution, not per tablet/sachet dose. Brand/form (sachet vs ready liquid, glucose-free variants) unverified - confirm pack. Potassium 20mmol/L relevant with RAAS/CKD.",
+      "source": "WHO/UNICEF reduced-osmolarity ORS formula via PAHO annotated essential-medicines list, checked 2026-12-23 via ocr-audit-02-data",
+      "confirm_required": true,
+      "aliases": [
+        "Oral Rehydration Salts",
+        "WHO ORS"
+      ]
+    },
+    "Electral": {
+      "salts": [
+        {
+          "inn": "sodium chloride",
+          "dose_mg": 2600
+        },
+        {
+          "inn": "potassium chloride",
+          "dose_mg": 1500
+        },
+        {
+          "inn": "sodium citrate",
+          "dose_mg": 2900
+        },
+        {
+          "inn": "glucose",
+          "dose_mg": 13500
+        }
+      ],
+      "note": "Per 21.8g sachet made to 1 litre.",
+      "source": "FDC Electral SmPC (smpcs.mcaz.co.zw, FDC Limited applicant) + Medkart Electral listing, checked 2026-12-23"
+    },
+    "Becosules": {
+      "salts": [
+        {
+          "inn": "thiamine",
+          "dose_mg": 10
+        },
+        {
+          "inn": "riboflavin",
+          "dose_mg": 10
+        },
+        {
+          "inn": "pyridoxine",
+          "dose_mg": 3
+        },
+        {
+          "inn": "cyanocobalamin",
+          "dose_mg": 0.015
+        },
+        {
+          "inn": "niacinamide",
+          "dose_mg": 100
+        },
+        {
+          "inn": "calcium pantothenate",
+          "dose_mg": 50
+        },
+        {
+          "inn": "folic acid",
+          "dose_mg": 1.5
+        },
+        {
+          "inn": "biotin",
+          "dose_mg": 0.1
+        },
+        {
+          "inn": "ascorbic acid",
+          "dose_mg": 150
+        }
+      ],
+      "note": "Becosules Z adds zinc and differs; syrup differs.",
+      "source": "https://labeling.pfizer.com/ShowLabeling.aspx?id=14807 (Pfizer India Becosules, checked 2026-12-25)"
+    },
+    "Zincovit": {
+      "salts": [
+        {
+          "inn": "vitamin a",
+          "dose_mg": 0.6
+        },
+        {
+          "inn": "thiamine",
+          "dose_mg": 1.4
+        },
+        {
+          "inn": "riboflavin",
+          "dose_mg": 1.6
+        },
+        {
+          "inn": "nicotinamide",
+          "dose_mg": 18
+        },
+        {
+          "inn": "pantothenic acid",
+          "dose_mg": 3
+        },
+        {
+          "inn": "pyridoxine",
+          "dose_mg": 1
+        },
+        {
+          "inn": "biotin",
+          "dose_mg": 0.15
+        },
+        {
+          "inn": "folic acid",
+          "dose_mg": 0.1
+        },
+        {
+          "inn": "methylcobalamin",
+          "dose_mg": 0.001
+        },
+        {
+          "inn": "ascorbic acid",
+          "dose_mg": 40
+        },
+        {
+          "inn": "cholecalciferol",
+          "dose_mg": null
+        },
+        {
+          "inn": "vitamin e",
+          "dose_mg": 10
+        },
+        {
+          "inn": "zinc",
+          "dose_mg": 10
+        },
+        {
+          "inn": "magnesium",
+          "dose_mg": 3
+        },
+        {
+          "inn": "manganese",
+          "dose_mg": 0.25
+        },
+        {
+          "inn": "iodine",
+          "dose_mg": 0.1
+        },
+        {
+          "inn": "copper",
+          "dose_mg": 0.03
+        },
+        {
+          "inn": "selenium",
+          "dose_mg": 0.03
+        },
+        {
+          "inn": "chromium",
+          "dose_mg": 0.025
+        },
+        {
+          "inn": "grape seed extract",
+          "dose_mg": 50
+        }
+      ],
+      "note": "Multivitamin/mineral; grape seed extract interaction coverage UNASSESSED.",
+      "source": "1mg Zincovit key-ingredients listing (Apex Laboratories), checked 2026-12-23"
+    },
+    "Limcee": {
+      "salts": [
+        {
+          "inn": "ascorbic acid",
+          "dose_mg": 500
+        }
+      ],
+      "note": "Vitamin C 500mg chewable; Limcee Zinc/Plus variants add zinc/other actives - confirm strip.",
+      "source": "Clinikally/Medkart Limcee 500 mg listing (Abbott), checked 2026-12-23",
+      "confirm_required": true,
+      "aliases": [
+        "Limcee 500"
+      ]
+    }
+  }
+}

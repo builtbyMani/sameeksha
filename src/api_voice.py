@@ -10,7 +10,6 @@ from __future__ import annotations
 
 import asyncio
 import json
-import os
 import re
 import time
 from collections import defaultdict, deque
@@ -22,13 +21,16 @@ from fastapi.responses import JSONResponse, Response
 from pydantic import BaseModel, ConfigDict, Field
 
 from src.voice import providers
-from src.voice.intents import KNOWN_BRANDS, answer_query, classify_intent, find_mentions
+from src.voice.intents import (
+    EVALUATION_INTENTS, KNOWN_BRANDS, answer_query, classify_intent,
+    find_mentions,
+)
 from src.voice.templates import render
 
 router = APIRouter(tags=["ladip-voice"])
 
 MAX_AUDIO_BYTES = 2 * 1024 * 1024
-MAX_TTS_CHARS = 1200
+MAX_TTS_CHARS = 600
 LANGUAGES = {"en-IN", "te-IN", "hi-IN"}
 DISCLAIMER = ("Voice reads recorded schedule and documented interaction "
               "flags only. Not a substitute for clinical judgment.")
@@ -231,6 +233,10 @@ def _is_topical(brand: str) -> bool:
     return False
 
 
+# Bare family names that do not identify an exact strip when spoken.
+_AMBIGUOUS_BARE = {"zerodol", "telma", "ecosprin", "glycomet", "dolo"}
+
+
 def _needs_variant_confirm(brand: str) -> bool:
     key = _compact(brand)
     return any(key in fam for fam in _VARIANT_FAMILIES)
@@ -313,13 +319,94 @@ async def voice_query(req: VoiceQuery):
                                "confirmed": True}
                 evaluation = await _evaluate(brands, [scan_brand],
                                              _safe_labs(req.labs))
-    elif intent == "LAB_DRIFT_STATUS" and guard is None:
+    elif intent == "INTERACTION_BETWEEN" and guard is None:
+        # Named-medicine interaction: mentions are known brands/salts or
+        # regimen brands only (find_mentions), never free text. The pair
+        # is evaluated server-side; client cards are ignored as always.
+        mentions = find_mentions(req.transcript, regimen)
+        regimen_keys = {_compact(b) for b in brands}
+        topical_named = next((m for m in mentions if _is_topical(m)), None)
+        ambiguous = next(
+            (m for m in mentions
+             if _compact(m) in _AMBIGUOUS_BARE
+             and _compact(m) not in regimen_keys), None)
+        if topical_named:
+            server_scan = {"brand": topical_named, "topical_gate": True,
+                           "status": "TOPICAL_NOT_SYSTEMIC"}
+        elif ambiguous:
+            # Bare family name (Zerodol/Telma/...) is not an exact strip.
+            server_scan = {"brand": ambiguous,
+                           "status": "REQUIRES_CONFIRMATION"}
+        elif mentions or brands or (scan_brand and explicitly_confirmed
+                          and status != "REQUIRES_CONFIRMATION"
+                          and not _is_topical(scan_brand)):
+            named_outside = [m for m in mentions
+                             if _compact(m) not in regimen_keys]
+            if brands and any(_compact(m) in regimen_keys
+                              for m in mentions):
+                baseline, additions = brands, named_outside
+            elif brands and len(mentions) == 1:
+                baseline, additions = brands, named_outside
+            elif mentions:
+                baseline, additions = [mentions[0]], mentions[1:]
+            else:
+                baseline, additions = brands, []
+            if scan_brand and explicitly_confirmed \
+                    and status != "REQUIRES_CONFIRMATION" \
+                    and not _is_topical(scan_brand) \
+                    and _compact(scan_brand) not in {
+                        _compact(x) for x in baseline + additions}:
+                additions = additions + [scan_brand]
+                server_scan = {"brand": scan_brand, "status": "CONFIRMED",
+                               "confirmed": True}
+            evaluation = await _evaluate(baseline, additions,
+                                         _safe_labs(req.labs))
+    elif intent in EVALUATION_INTENTS and guard is None:
+        # Lab meaning/status, why-flagged, what-changed, warnings,
+        # ask-doctor, discharge: recompute baseline (+ confirmed scan).
         additions = []
         if scan_brand and explicitly_confirmed \
                 and status != "REQUIRES_CONFIRMATION" \
                 and not _is_topical(scan_brand):
             additions = [scan_brand]
-        evaluation = await _evaluate(brands, additions, _safe_labs(req.labs))
+            server_scan = {"brand": scan_brand, "status": "CONFIRMED",
+                           "confirmed": True}
+        elif scan_brand and intent in (
+                "WHY_FLAGGED", "WHAT_CHANGED", "WARNINGS_SUMMARY") \
+                and (status == "REQUIRES_CONFIRMATION"
+                     or (_needs_variant_confirm(scan_brand)
+                         and not explicitly_confirmed)):
+            server_scan = {"brand": scan_brand,
+                           "status": "REQUIRES_CONFIRMATION"}
+        if server_scan is None or additions:
+            evaluation = await _evaluate(brands, additions,
+                                         _safe_labs(req.labs))
+    elif intent == "TOPICAL_QUESTION" and guard is None:
+        mentions = find_mentions(req.transcript, regimen)
+        topical_named = next((m for m in mentions if _is_topical(m)), None)
+        if scan_brand and _is_topical(scan_brand):
+            server_scan = {"brand": scan_brand, "topical_gate": True,
+                           "status": "TOPICAL_NOT_SYSTEMIC"}
+        elif topical_named:
+            server_scan = {"brand": topical_named, "topical_gate": True,
+                           "status": "TOPICAL_NOT_SYSTEMIC"}
+        elif scan_brand:
+            server_scan = {"brand": scan_brand, "status": "CONFIRMED",
+                           "confirmed": True}
+    elif intent == "UNKNOWN_DRUG" and guard is None:
+        if scan_brand and status == "REQUIRES_CONFIRMATION":
+            server_scan = {"brand": scan_brand,
+                           "status": "REQUIRES_CONFIRMATION"}
+        elif scan_brand and _brand_validated(scan_brand):
+            if _needs_variant_confirm(scan_brand) \
+                    and not explicitly_confirmed:
+                server_scan = {"brand": scan_brand,
+                               "status": "REQUIRES_CONFIRMATION"}
+            else:
+                server_scan = {"brand": scan_brand, "status": "CONFIRMED",
+                               "confirmed": True}
+        elif scan_brand:
+            server_scan = {"brand": scan_brand, "status": "UNASSESSED"}
 
     result = answer_query(req.transcript, lang, regimen, server_scan,
                           evaluation)
@@ -484,9 +571,6 @@ async def voice_prewarm():
 @router.on_event("startup")
 async def _voice_startup_prewarm():
     """Warm engine evaluation + chip-answer TTS cache in background."""
-    if os.environ.get("LADIP_VOICE_PREWARM", "1") != "1":
-        return
-
     async def _warm():
         try:
             answers = await _chip_answers()  # also warms evaluate/DDInter

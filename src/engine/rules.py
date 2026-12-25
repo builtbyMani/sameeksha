@@ -232,6 +232,57 @@ _pair("domperidone", "ketoconazole", "major", "dual_qt",
       "Consider ECG (QTc), potassium and magnesium.")
 
 
+# --- Lane B (2026-12-25) pairs for newly mapped top Indian brands ---
+# Textbook pairs, clinician-review-pending overlay claims (no citation
+# URL asserted). DDInter store is empty/unbuilt in this fork, so without
+# these the pairs below would read as coverage gaps only.
+for _vka in ("warfarin", "acenocoumarol"):
+    _pair("metronidazole", _vka, "major", "bleed_antithrombotic",
+          "Metronidazole inhibits coumarin metabolism and can markedly raise INR and bleeding risk.",
+          "Clinician to consider alternative antimicrobial or close INR monitoring with anticoagulant dose review by the treating team.",
+          "Consider INR within a few days of starting/stopping metronidazole and bleeding review.")
+_pair("ciprofloxacin", "theophylline", "major", "ddinter_pair",
+      "Ciprofloxacin inhibits theophylline clearance (CYP1A2), risking theophylline toxicity (arrhythmia, seizures).",
+      "Clinician to consider alternative antibiotic or theophylline dose/level monitoring.",
+      "Consider theophylline level, ECG and electrolytes.")
+for _antacid in ("aluminium hydroxide", "magnesium hydroxide",
+                 "calcium carbonate", "ferrous sulfate", "ferrous fumarate"):
+    _pair(_antacid, "levothyroxine", "moderate", "absorption_chelation",
+          "Antacid/iron/calcium products reduce levothyroxine absorption if taken together.",
+          "Clinician/pharmacist to consider separating administration by at least 4 hours.",
+          "Consider TSH trend after timing changes.")
+    for _fq in ("ciprofloxacin", "norfloxacin", "levofloxacin"):
+        _pair(_antacid, _fq, "moderate", "absorption_chelation",
+              "Polyvalent cations (antacid/iron/calcium) chelate fluoroquinolones and reduce antibiotic absorption.",
+              "Clinician/pharmacist to consider separating administration per product label.",
+              "Review infection response.")
+for _maoi in ("phenelzine", "tranylcypromine", "isocarboxazid", "linezolid"):
+    _pair("phenylephrine", _maoi, "major", "ddinter_pair",
+          "Sympathomimetic decongestant with MAOI activity can precipitate hypertensive crisis.",
+          "Clinician to consider avoiding phenylephrine-containing cold combinations; consider non-sympathomimetic alternatives.",
+          "Consider blood-pressure review.")
+_pair("bromhexine", "codeine", "moderate", "ddinter_pair",
+      "Bromhexine product labelling advises against combining with codeine (impaired secretion clearance / additive cough suppression).",
+      "Clinician to review whether both expectorant and antitussive are needed.",
+      "Review cough/respiratory status.")
+for _beta2 in ("salbutamol", "levosalbutamol"):
+    for _bb in ("propranolol", "timolol", "sotalol"):
+        _pair(_beta2, _bb, "moderate", "ddinter_pair",
+              "Non-selective beta-blockade can antagonise bronchodilator effect and worsen bronchospasm.",
+              "Clinician to review beta-blocker selectivity and asthma/COPD control.",
+              "Review respiratory symptoms and inhaler use.")
+for _raas in ("telmisartan", "losartan", "lisinopril", "enalapril", "ramipril"):
+    for _ksparing in ("spironolactone", "eplerenone", "amiloride", "triamterene"):
+        _pair(_raas, _ksparing, "moderate", "hyperkalaemia",
+              "ARB/ACE inhibitor plus potassium-sparing diuretic raises hyperkalaemia and renal-deterioration risk, especially with CKD/dehydration.",
+              "Clinician to consider potassium/creatinine monitoring after start or dose change and review potassium supplements/salt substitutes.",
+              "Consider potassium and creatinine within ~1 week of change.")
+_pair("spironolactone", "trimethoprim", "major", "hyperkalaemia",
+      "Trimethoprim plus spironolactone can cause severe hyperkalaemia, especially in older patients or CKD.",
+      "Clinician to consider alternative antibiotic or close potassium monitoring.",
+      "Consider potassium and creatinine promptly.")
+
+
 SYNDROME_TITLES = {
     "triple_whammy_aki": "Triple Whammy - acute kidney injury risk (ARB/ACE + diuretic + NSAID)",
     "gi_bleed": "GI bleed risk (aspirin + oral NSAID)",
@@ -249,4 +300,6 @@ SYNDROME_TITLES = {
     "lab_drift": "Lab-drift alert (same drugs, changed labs)",
     "ddinter_pair": "Drug-drug interaction (database pair)",
     "lithium_toxicity": "Lithium toxicity risk (reduced lithium clearance)",
+    "sedative_burden": "Sedative burden (multiple sedating agents)",
+    "hyperkalaemia": "Hyperkalaemia risk combination",
 }
