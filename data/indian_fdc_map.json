@@ -772,6 +772,80 @@
       "aliases": [
         "Limcee 500"
       ]
+    },
+    "Volini Gel": {
+      "salts": [
+        {
+          "inn": "diclofenac",
+          "dose_mg": null,
+          "route": "topical",
+          "classes": [
+            "topical_nsaid"
+          ],
+          "strength_note": "diclofenac diethylamine 1.16% w/w eq. diclofenac sodium 1% w/w, topical gel - not an oral dose"
+        },
+        {
+          "inn": "methyl salicylate",
+          "dose_mg": null,
+          "route": "topical",
+          "strength_note": "10% w/w, topical"
+        },
+        {
+          "inn": "menthol",
+          "dose_mg": null,
+          "route": "topical",
+          "strength_note": "5% w/w, topical"
+        },
+        {
+          "inn": "linseed oil",
+          "dose_mg": null,
+          "route": "topical",
+          "strength_note": "3% w/w, topical"
+        }
+      ],
+      "route": "topical",
+      "confirm_required": true,
+      "note": "Topical pain-relief gel, NOT an oral NSAID: systemic interaction checking is could-not-check for the topical route and the gel is never evaluated as oral diclofenac. Volini Maxx is double-strength diclofenac diethylamine 2.32% w/w - confirm exact tube/variant.",
+      "source": "Apollo Pharmacy Volini Pain Relief Gel composition (Sun Pharmaceutical), https://www.apollopharmacy.in/otc/volini-mega-saver-100gm (accessed 2026-12-25); corroborated by NAFDAC Green Book Volini Gel composition, https://greenbook.nafdac.gov.ng/products/details/6749 (accessed 2026-12-25)",
+      "aliases": [
+        "Volini Pain Relief Gel"
+      ]
+    },
+    "Volini": {
+      "salts": [
+        {
+          "inn": "diclofenac",
+          "dose_mg": null,
+          "route": "topical",
+          "classes": [
+            "topical_nsaid"
+          ],
+          "strength_note": "diclofenac diethylamine 1.16% w/w eq. diclofenac sodium 1% w/w, topical gel - not an oral dose"
+        },
+        {
+          "inn": "methyl salicylate",
+          "dose_mg": null,
+          "route": "topical",
+          "strength_note": "10% w/w, topical"
+        },
+        {
+          "inn": "menthol",
+          "dose_mg": null,
+          "route": "topical",
+          "strength_note": "5% w/w, topical"
+        },
+        {
+          "inn": "linseed oil",
+          "dose_mg": null,
+          "route": "topical",
+          "strength_note": "3% w/w, topical"
+        }
+      ],
+      "route": "topical",
+      "confirm_required": true,
+      "note": "Bare 'Volini' assumed the topical gel/spray family (same actives per composition listings); Maxx variants are double-strength and forms differ - confirm exact tube/can. Topical route: not an oral NSAID, systemic interactions could-not-check.",
+      "source": "Apollo Pharmacy Volini Pain Relief Gel composition (Sun Pharmaceutical), https://www.apollopharmacy.in/otc/volini-mega-saver-100gm (accessed 2026-12-25); corroborated by NAFDAC Green Book Volini Gel composition, https://greenbook.nafdac.gov.ng/products/details/6749 (accessed 2026-12-25)",
+      "aliases": []
     }
   }
 }

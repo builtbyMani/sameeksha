@@ -46,10 +46,38 @@ def _candidates(brand_map: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     return list(seen.values())
 
 
+def _skeleton(key: str) -> str:
+    """Consonant skeleton: vowels dropped, repeats collapsed.
+
+    Vowel garble is the common Indian-English spelling error for drug
+    names ('citrizen' for cetirizine): both share skeleton 'ctrzn',
+    while dangerous neighbours do not (citric acid 'ctrcd',
+    citalopram 'ctlprm', cisplatin 'cspltn'). An exact skeleton match
+    is therefore a strong did-you-mean signal - still confirm-required,
+    never an auto-resolution.
+    """
+    out = []
+    for ch in key:
+        if ch in "aeiou":
+            continue
+        if out and out[-1] == ch:
+            continue
+        out.append(ch)
+    return "".join(out)
+
+
 def _fuzzy_score(query_key: str, query_tokens: list[str], cand_key: str) -> float:
     """Best token-level similarity; rewards a shared 3-letter onset so
     speech/typing garble ('bennett' for Benadryl) still surfaces."""
     best = SequenceMatcher(None, query_key, cand_key).ratio()
+    q_skel, c_skel = _skeleton(query_key), _skeleton(cand_key)
+    if len(q_skel) >= 4 and q_skel == c_skel:
+        # Exact consonant skeleton ('citrizen' -> cetirizine) must rank
+        # clearly above prefix neighbours ('citric acid'); capped at
+        # the fuzzy ceiling by the caller, confirm-required always.
+        best = max(best, 0.92)
+    elif len(q_skel) >= 4 and len(c_skel) >= 4:
+        best = max(best, 0.85 * SequenceMatcher(None, q_skel, c_skel).ratio())
     for tok in query_tokens:
         if len(tok) < 3:
             continue
@@ -78,7 +106,10 @@ def search_drugs(query: str, *, brand_map: dict[str, dict[str, Any]] | None = No
         return []
     if brand_map is None:
         brand_map, _ = load_brand_map()
-    q_key = _key(_strip_form_words(q))
+    # Exact full-name match wins over form-word stripping: "Volini Gel"
+    # must surface Volini Gel, not bare Volini (variants differ).
+    _cand_keys = {_key(c["name"]) for c in _candidates(brand_map)}
+    q_key = _key(q) if _key(q) in _cand_keys else _key(_strip_form_words(q))
     q_tokens = [t for t in re.split(r"[^a-z0-9]+", q.lower()) if t]
     canonical_q = _key(canonical_salt(q))
 
@@ -106,6 +137,9 @@ def search_drugs(query: str, *, brand_map: dict[str, dict[str, Any]] | None = No
         hits.append({
             "name": cand["name"], "kind": cand["kind"],
             "match_type": match,
+            "skeleton_match": bool(
+                match == "fuzzy" and len(_skeleton(q_key)) >= 4
+                and _skeleton(q_key) == _skeleton(c_key)),
             "score": round(min(score, 0.89 if match == "fuzzy" else 1.0), 3),
             "salts": cand["salts"],
             "confirm_required": bool(
@@ -116,7 +150,9 @@ def search_drugs(query: str, *, brand_map: dict[str, dict[str, Any]] | None = No
         })
     rank = {"exact": 0, "alias": 1, "salt": 1, "prefix": 2,
             "substring": 3, "fuzzy": 4}
-    hits.sort(key=lambda h: (rank[h["match_type"]], -h["score"], h["name"]))
+    hits.sort(key=lambda h: (rank[h["match_type"]],
+                             not h.get("skeleton_match"),
+                             -h["score"], h["name"]))
     # An exact/alias hit makes weak fuzzy neighbours noise (Benadryl ->
     # fentanyl); keep only strong fuzzy suggestions alongside it.
     if any(h["match_type"] in ("exact", "alias", "salt") for h in hits):

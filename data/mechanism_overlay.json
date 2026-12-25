@@ -1,0 +1,117 @@
+{
+  "_meta": {
+    "badge": "clinician-review-pending",
+    "checked_on": "2026-12-25",
+    "purpose": "Explanation overlay ONLY for pairs already graded by DDInter 2.0 bulk data (which carries severity only, no mechanism text). This file never grades, re-grades, or overrides a pair: it carries no level/severity field by design. It is NOT a DDInter record and must never be badged as one. Pairs absent from DDInter belong in data/curated_pairs.json, not here.",
+    "rules": [
+      "Every entry must carry at least one source with url + accessed date; entries without a source are not loaded.",
+      "evidence_strength and caveat state the limits (theoretical, dose-context, duration) - the overlay must not present a theoretical or large-dose mechanism as established at demo doses.",
+      "patient_line is plain language for the patient layer: no DDInter/severity/mechanism/provenance/counts/UNASSESSED wording, no stop/start commands; ask-for-review wording only.",
+      "clinician_action uses consider/review/monitor language only.",
+      "DDInter 2.0 data is CC BY-NC-SA 4.0 (non-commercial); a commercial product needs its own licensed knowledge base. This overlay does not change that.",
+      "Regulatory wording locks: intended/likely CDSCO Class B, not yet licensed; supports documentation for NABH MOM.4.e reconciliation, not 'NABH-compliant'."
+    ]
+  },
+  "pairs": [
+    {
+      "caveat": "Label warning is for potassium supplements/potassium-raising drugs generally; ORS is a low-dose potassium source and the amount depends on volume and duration actually taken. Hydrochlorothiazide in the same regimen lowers potassium, opposing this effect. ORS is not presented as contraindicated and one sachet is not proven harm; confirm pack, volume, duration, kidney function and diabetes status.",
+      "clinician_action": "Clinician to review ORS volume/duration, volume status and other potassium sources, and consider serum potassium and creatinine/eGFR checks, especially with renal impairment, heart failure or diabetes.",
+      "drug_a": "potassium chloride",
+      "drug_b": "telmisartan",
+      "evidence_strength": "label_warning",
+      "mechanism": "Telmisartan is an angiotensin II receptor blocker (ARB). The telmisartan product label warns that hyperkalaemia may occur in patients on ARBs, particularly those on potassium supplements or other drugs that increase potassium levels, and advises considering periodic serum electrolyte checks in patients at risk. Potassium chloride in ORS (WHO formula: 1.5 g/L, potassium 20 mmol/L) is an added potassium load, so the combination can raise serum potassium; the actual load depends on the pack, volume taken and duration, which must be confirmed.",
+      "patient_line": "This drink contains potassium, and your BP medicine can also raise potassium, so together the potassium in your blood may go too high. Please check with your doctor or pharmacist, especially if you have kidney problems or diabetes, or will take ORS for more than a short time.",
+      "sources": [
+        {
+          "title": "Telmisartan prescribing information, hyperkalemia and drug interactions (DailyMed)",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/drugInfo.cfm?setid=24f3539e-a993-43f4-bb2e-6ecdc9bda86e",
+          "accessed": "2026-12-25"
+        },
+        {
+          "title": "WHO reduced-osmolarity ORS composition, potassium 20 mmol/L (PMC table)",
+          "url": "https://pmc.ncbi.nlm.nih.gov/articles/PMC7152291/table/t0020/",
+          "accessed": "2026-12-25"
+        },
+        {
+          "title": "MICARDIS (telmisartan) prescribing information, section 5.3 Hyperkalemia (FDA label)",
+          "url": "https://www.accessdata.fda.gov/drugsatfda_docs/label/2011/020850s032lbl.pdf",
+          "accessed": "2026-12-25"
+        }
+      ],
+      "patient_priority": 10
+    },
+    {
+      "caveat": "No pantoprazole-specific clinical interaction study is cited and the pantoprazole label carries no statin interaction; do not claim pantoprazole blocks atorvastatin breakdown via CYP3A4. The DDInter moderate grade is unchanged by this overlay.",
+      "clinician_action": "Clinician to review muscle symptoms and other CYP3A4 inhibitors in the regimen, and consider review if unexplained muscle pain, tenderness or weakness occurs.",
+      "drug_a": "atorvastatin",
+      "drug_b": "pantoprazole",
+      "evidence_strength": "theoretical_case_report_extrapolation",
+      "mechanism": "Theoretical, not established for pantoprazole itself: a case report with esomeprazole proposed that a proton pump inhibitor may increase atorvastatin plasma concentrations via competitive inhibition of intestinal P-glycoprotein and, to a lesser extent, CYP3A4 metabolism, raising myopathy risk; the source states this may theoretically also occur with pantoprazole because these drugs are P-glycoprotein/CYP3A4 substrates. The reported case was confounded by recently added clarithromycin.",
+      "patient_line": "This acidity medicine together with your cholesterol tablet needs a doctor or pharmacist check. Please ask them to review this before regular use.",
+      "sources": [
+        {
+          "accessed": "2026-12-25",
+          "title": "Atorvastatin and Protonix IV (pantoprazole) interactions, professional monograph (Drugs.com)",
+          "url": "https://www.drugs.com/drug-interactions/atorvastatin-with-protonix-iv-276-0-1790-1153.html?professional=1"
+        }
+      ],
+      "patient_priority": 6
+    },
+    {
+      "caveat": "Duration-dependent: label reports are after at least three months of PPI therapy, mostly over a year. A short pantoprazole course is not the labelled scenario; confirm intended duration.",
+      "clinician_action": "Clinician to consider serum magnesium, potassium, calcium and sodium before and periodically during prolonged pantoprazole treatment with a thiazide diuretic, and ECG review if symptomatic.",
+      "drug_a": "hydrochlorothiazide",
+      "drug_b": "pantoprazole",
+      "evidence_strength": "label_warning_duration_dependent",
+      "mechanism": "Additive magnesium lowering with prolonged use (mechanism hypothesised, not proven): the pantoprazole label reports hypomagnesaemia rarely in patients treated with proton pump inhibitors for at least three months, in most cases after a year of therapy, and advises considering magnesium monitoring in patients on prolonged treatment or taking drugs that may cause hypomagnesaemia such as diuretics. Thiazide diuretics such as hydrochlorothiazide are commonly associated with electrolyte loss including magnesium. An intestinal-absorption mechanism is hypothesised only and is not stated as proven.",
+      "patient_line": "If this acidity medicine is used for a long time, it and the water tablet in your BP medicine can both lower magnesium, an important body salt. Please ask your doctor whether a blood test is needed, and tell them about muscle cramps, shaking or an uneven heartbeat.",
+      "sources": [
+        {
+          "title": "Pantoprazole sodium prescribing information, section 5.8 Hypomagnesemia (DailyMed)",
+          "url": "https://dailymed.nlm.nih.gov/dailymed/lookup.cfm?setid=b422c5eb-9a6d-4f8c-863d-ca515ec780c2",
+          "accessed": "2026-12-25"
+        },
+        {
+          "accessed": "2026-12-25",
+          "title": "Hydrochlorothiazide and pantoprazole interaction monograph (Drugs.com)",
+          "url": "https://www.drugs.com/interactions-check.php?drug_list=1257-0,1790-0"
+        }
+      ],
+      "patient_priority": 6
+    },
+    {
+      "caveat": "Dose-context limit: the cited mechanism is described at anti-inflammatory salicylate doses (>=3 g/day) with chronic alkaliniser use. The demo context (aspirin 75 mg plus sodium citrate 57.03 mg/5 ml in the mapped Benadryl variant) is dose-mismatched; relevance is uncertain and this overlay does not claim the cough syrup makes the aspirin tablet stop working.",
+      "clinician_action": "Clinician to review aspirin indication/dose and the amount and duration of citrate-containing syrup, and consider whether any monitoring is warranted in this dose context.",
+      "drug_a": "aspirin",
+      "drug_b": "sodium citrate",
+      "evidence_strength": "monograph_large_dose_context",
+      "mechanism": "Urinary alkalinisation: agents that alkalinise urine can reduce serum salicylate concentrations by reducing renal tubular reabsorption as urinary pH rises, increasing renal salicylate clearance, especially above urine pH 7. The source describes this for patients receiving anti-inflammatory (large) dosages of aspirin or other salicylates, with monitoring advised for chronic urinary alkaliniser use with salicylate doses of 3 g/day or more.",
+      "patient_line": "One ingredient in this cough syrup and your aspirin tablet need a doctor or pharmacist check together. Please ask them to review the dose and how long you will use the syrup.",
+      "sources": [
+        {
+          "accessed": "2026-12-25",
+          "title": "Citra pH (sodium citrate) and ZORprin (aspirin) interactions, professional monograph (Drugs.com)",
+          "url": "https://www.drugs.com/drug-interactions/citra-ph-with-zorprin-2080-5771-243-121.html?professional=1"
+        }
+      ],
+      "patient_priority": 2
+    },
+    {
+      "caveat": "Class-effect monograph wording; a specific diphenhydramine-telmisartan pharmacokinetic mechanism is not established and is not claimed here.",
+      "clinician_action": "Clinician to consider blood-pressure and orthostatic review and falls risk when starting or changing the dose of either agent, and counsel on alcohol and other sedatives enhancing dizziness.",
+      "drug_a": "diphenhydramine",
+      "drug_b": "telmisartan",
+      "evidence_strength": "monograph_class_effect_mechanism_not_established",
+      "mechanism": "Additive blood-pressure lowering (mechanism not established): certain CNS-active agents such as diphenhydramine may have blood-pressure-lowering effects and cause dizziness, orthostatic hypotension or syncope, more likely at treatment initiation, dose escalation or restart; coadministration with antihypertensives may result in additive hypotensive or orthostatic effects.",
+      "patient_line": "This cough medicine can make you sleepy or dizzy, and together with your BP medicine you may feel more dizzy when you stand up. Please ask your doctor or pharmacist to review this, and tell them if you feel faint.",
+      "sources": [
+        {
+          "accessed": "2026-12-25",
+          "title": "Quenalin (diphenhydramine) and telmisartan interactions, professional monograph (Drugs.com)",
+          "url": "https://www.drugs.com/drug-interactions/quenalin-with-telmisartan-896-3422-2152-0.html?professional=1"
+        }
+      ],
+      "patient_priority": 8
+    }
+  ]
+}

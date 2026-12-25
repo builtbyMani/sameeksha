@@ -444,6 +444,11 @@ KNOWN_SALTS.update({
     "grape seed extract": {"atc": None, "classes": ["botanical_extract"]},
     "propyphenazone": {"atc": "N02BB04", "classes": ["analgesic_antipyretic", "pyrazolone"]},
     "menthol": {"atc": None, "classes": ["cough_cold_component"]},
+    # Topical-only components (Volini Gel): recognised so the brand
+    # resolves, but classes carry no systemic NSAID/salicylate tag -
+    # a gel must never be evaluated as an oral equivalent (Lane 2).
+    "methyl salicylate": {"atc": None, "classes": ["topical_counterirritant"]},
+    "linseed oil": {"atc": None, "classes": ["topical_component"]},
 })
 
 # Spelling / salt-form bridges into the canonical names above.
@@ -535,9 +540,18 @@ def _normalise_brand_entry(entry: Any) -> dict[str, Any] | None:
         classes = s.get("classes") or s.get("class") or []
         if isinstance(classes, str):
             classes = [classes]
-        # Union with known-salt classes so a classless map entry cannot
-        # silently disable triad / never-collapse / lab rules (audit P1-8).
-        classes = sorted(set(classes) | set(known.get("classes", [])))
+        route = str(s.get("route") or entry.get("route") or "systemic").lower()
+        if route == "topical":
+            # Topical route: systemic classes (e.g. diclofenac 'nsaid')
+            # must NOT be unioned in - a gel is not an oral NSAID and
+            # must not fire triple-whammy/GI-bleed class rules. The
+            # engine flags topical salts as could-not-check instead.
+            classes = sorted(set(classes) | {"topical"})
+        else:
+            # Union with known-salt classes so a classless map entry
+            # cannot silently disable triad / never-collapse / lab
+            # rules (audit P1-8).
+            classes = sorted(set(classes) | set(known.get("classes", [])))
         out_salts.append({
             "inn": inn,
             "usan": s.get("usan") or usan_name(inn),
@@ -545,6 +559,8 @@ def _normalise_brand_entry(entry: Any) -> dict[str, Any] | None:
             "dose_mg": _parse_dose_mg(s.get("dose_mg", s.get("dose"))),
             "dose_iu": s.get("dose_iu"),
             "classes": list(classes),
+            "route": route,
+            "strength_note": s.get("strength_note") or s.get("note"),
         })
     if not out_salts:
         return None
@@ -560,6 +576,7 @@ def _normalise_brand_entry(entry: Any) -> dict[str, Any] | None:
         "confirm_required": bool(entry.get("confirm_required")),
         "composition_source": entry.get("source") or entry.get("composition_source"),
         "aliases": [str(a) for a in (entry.get("aliases") or [])],
+        "route": str(entry.get("route") or "systemic").lower(),
     }
 
 
@@ -657,6 +674,7 @@ def _brand_result(name, hit, freq, dose_override, *, brand_label=None,
         "note": note,
         "confirm_required": bool(hit.get("confirm_required")),
         "composition_source": hit.get("composition_source"),
+        "route": hit.get("route") or "systemic",
     }
 
 

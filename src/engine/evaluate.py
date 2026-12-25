@@ -31,6 +31,9 @@ from pathlib import Path
 from typing import Any
 
 from src.normalization.fdc import load_brand_map, resolve_input, usan_name
+from src.engine.mechanism_overlay import (
+    generic_patient_line, load_mechanism_overlay,
+)
 from src.engine.rules import (
     DISCLAIMER, NEVER_COLLAPSE_CLASSES, OVERLAY_PAIRS, SEVERITY_FLOORS,
     SEVERITY_RANK, SYNDROME_TITLES, UNASSESSED_BANNER,
@@ -314,8 +317,12 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                     "inn": inn, "usan": s["usan"], "atc": s["atc"],
                     "classes": sorted(_classes(s)), "sources": [],
                     "in_baseline": False, "in_additions": False,
+                    "routes": [],
                 })
                 entry["classes"] = sorted(set(entry["classes"]) | _classes(s))
+                _route = str(s.get("route") or "systemic").lower()
+                if _route not in entry["routes"]:
+                    entry["routes"].append(_route)
                 daily = (s["dose_mg"] * r["frequency_per_day"]
                          if s.get("dose_mg") is not None else None)
                 entry["sources"].append({
@@ -332,6 +339,25 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                    if x["daily_dose_mg"] is not None]
         entry["total_daily_dose_mg"] = sum(dailies) if dailies else None
         entry["dose_complete"] = len(dailies) == len(entry["sources"])
+        # Topical-only salts (e.g. Volini Gel diclofenac): resolved and
+        # named, but never pair-graded or class-ruled as oral drugs.
+        entry["topical_only"] = entry["routes"] == ["topical"]
+    topical_salts = [e["inn"] for e in salt_by_inn.values() if e["topical_only"]]
+    if topical_salts:
+        unassessed.append({
+            "type": "topical_route_not_assessed", "salts": topical_salts,
+            "banner": UNASSESSED_BANNER,
+            "detail": ("Topical product resolved to "
+                       + ", ".join(topical_salts)
+                       + ". Systemic interaction checking is "
+                         "could-not-check for the topical route: a gel "
+                         "is not evaluated as an oral equivalent, and "
+                         "absence of an oral interaction alert is not "
+                         "evidence of safety. Clinician/pharmacist "
+                         "review required, especially with large-area "
+                         "or prolonged use, broken skin, or other "
+                         "pain medicines."),
+        })
 
     salts = sorted(salt_by_inn.values(), key=lambda x: x["inn"])
     baseline_inns = {i for i, e in salt_by_inn.items() if e["in_baseline"]}
@@ -367,10 +393,13 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
     unknown_severity_pairs: list[dict] = []
     assessed_pairs = 0          # pairs with an actual row (graded or unknown-sev)
     unassessed_pairs: list[list[str]] = []   # absent everywhere = coverage gap
+    mechanism_overlay = load_mechanism_overlay(data_dir)
     all_inns = sorted(salt_by_inn)
     for a, b in itertools.combinations(all_inns, 2):
         if (a, b) in intra_fdc_pairs:
             continue
+        if salt_by_inn[a]["topical_only"] or salt_by_inn[b]["topical_only"]:
+            continue  # could-not-check, flagged above; never oral-graded
         overlay = OVERLAY_PAIRS.get((a, b))          # rules.py syndrome overlay
         dd = _ddinter_lookup(store, a, b)            # DDInter row OR curated file row
         if overlay is None and dd is None:
@@ -442,20 +471,37 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
             })
         baseline_pair = a in baseline_inns and b in baseline_inns
         is_delta = bool({a, b} & addition_inns) and not baseline_pair
+        # Source-checked explanation overlay (Lane 2): explanation only,
+        # never a grade, never badged as DDInter. Absent overlay =>
+        # honest severity-only boilerplate below.
+        mech_overlay = mechanism_overlay.get(tuple(sorted((a, b))))
+        if mech_overlay:
+            provenance = provenance + [{
+                "type": "MECHANISM_OVERLAY",
+                "badge": mech_overlay["badge"],
+                "sources": mech_overlay["sources"],
+                "evidence_strength": mech_overlay["evidence_strength"],
+                "note": mech_overlay["note"],
+            }]
         if level == "unknown":
             unknown_severity_pairs.append({
                 "pair": [a, b], "level": "unknown",
                 "provenance": provenance, "grade_source": grade_source,
                 "is_delta": is_delta, "is_baseline_pair": baseline_pair,
+                "mechanism_overlay": mech_overlay,
                 "detail": "Interaction row present with Unknown severity; clinician review required, not counted as a graded static alert and not evidence of safety.",
             })
             continue
-        # Mechanism/action: cited file first, then rules overlay, then honest boilerplate.
-        mechanism = (dd or {}).get("mechanism") or (overlay or {}).get("mechanism") or (
+        # Mechanism/action: cited file first, then rules overlay, then
+        # source-checked mechanism overlay, then honest boilerplate
+        # (severity-only, mechanism not in bulk data).
+        mechanism = (dd or {}).get("mechanism") or (overlay or {}).get("mechanism") \
+            or (mech_overlay or {}).get("mechanism") or (
             "DDInter 2.0 severity row; bulk data carries no mechanism text - "
             "clinician to review pair in full database/monograph.")
         alternative = (dd or {}).get("action") or (overlay or {}).get(
-            "safer_alternative",
+            "safer_alternative") or (mech_overlay or {}).get(
+            "clinician_action",
             "Clinician to review necessity, dose and monitoring for this pair.")
         lab = (overlay or {}).get(
             "lab_to_order", "Clinician to consider relevant monitoring labs.")
@@ -463,6 +509,8 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
             "pair": [a, b], "level": level, "grade_source": grade_source,
             "syndrome": (overlay or {}).get("syndrome", "ddinter_pair"),
             "mechanism": mechanism,
+            "mechanism_overlay": mech_overlay,
+            "patient_line": (mech_overlay or {}).get("patient_line"),
             "safer_alternative": alternative,
             "lab_to_order": lab,
             "citation_url": (dd or {}).get("citation_url")
@@ -577,7 +625,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
     # ---- duplication (hidden salts / cumulative dose) ----
     duplication_alerts: list[dict] = []
     for entry in salts:
-        if len(entry["sources"]) < 2:
+        if len(entry["sources"]) < 2 or entry.get("topical_only"):
             continue
         total = entry["total_daily_dose_mg"]
         dose_complete = entry["dose_complete"]
@@ -1086,6 +1134,22 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
             dedup[k] = c
     grouped_cards = sorted(dedup.values(),
                            key=lambda c: (-SEVERITY_RANK[c["severity"]], c["syndrome"]))
+    # Patient layer contract (Lane 2): every grouped card carries a
+    # plain-language patient_line - the source-checked overlay line of
+    # its highest-graded sub-alert when one exists, else an honest
+    # generic ask-for-review line. No technical words, no counts, no
+    # stop/start commands; doctor layer keeps mechanism/provenance.
+    for card in grouped_cards:
+        overlay_lines = [
+            a for a in card["sub_alerts"]
+            if isinstance(a, dict) and a.get("patient_line")]
+        if overlay_lines:
+            best = max(overlay_lines, key=lambda a: (
+                SEVERITY_RANK.get(a.get("level"), 0),
+                (a.get("mechanism_overlay") or {}).get("patient_priority") or 0))
+            card["patient_line"] = best["patient_line"]
+        else:
+            card["patient_line"] = generic_patient_line(card["delta_status"])
 
     new_cards = [c for c in grouped_cards if c["delta_status"] in ("new_delta", "lab_drift")]
     baseline_visible_cards = [c for c in grouped_cards
@@ -1193,7 +1257,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
         "provenance": {
             "brand_map_source": map_source,
             **ddinter_prov,
-            "overlay": "mechanism/action overlay, clinician-review-pending; DDInter bulk carries severity only",
+            "overlay": "mechanism/action overlay, clinician-review-pending; DDInter bulk carries severity only; data/mechanism_overlay.json is a source-checked explanation overlay (not a DDInter record, never re-grades a pair)",
             "labs_supplied": labs, "notes": notes,
             "baseline_reviewed": baseline_reviewed,
             "labs_safe_for_collapse": labs_safe,
