@@ -16,6 +16,15 @@ httpx>=0.27,<1.0
 # opencv 5.1 (audit-03 P2-7: pin what was tested, onnxruntime explicit).
 # Headless OpenCV avoids GUI system libraries — do NOT also install
 # opencv-python (GUI): same cv2 namespace, cannot co-install cleanly.
+# Discharge-summary PDF drop (WP3): pypdf is BSD-licensed pure Python.
+# Do NOT use pymupdf for this runtime path — it is AGPL (it remains
+# below only for the legacy surface). src/ocr/pdf_parser.py imports
+# pypdf lazily; without it the endpoint returns 503, app still boots.
+# Tested at 6.21.4 (pre-merge audit P2: the old >=4.0,<7.0 span was
+# untested at the edges; the decompression caps also use the
+# apply_configuration limits added in the 6.21 line). Keep this pin
+# identical in requirements-v2.txt.
+pypdf>=6.21,<7.0
 rapidocr-onnxruntime>=1.4,<1.5
 onnxruntime>=1.17,<2.0
 rapidfuzz>=4.0,<5.0

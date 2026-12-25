@@ -51,6 +51,14 @@ Safety / honesty rules:
   "Volini Gel" + "Diclofenac Diethylamine 1.16%" is topical-only,
   even if a matcher regression labels the salt systemic/auto.
 - Error responses never echo submitted values.
+- WP2 lab-slip (POST /api/v1/demo/scan-lab-slip) and WP3 discharge
+  PDF (POST /api/v1/demo/parse-discharge-pdf) are SYNTHETIC DEMO
+  ONLY: do not upload real patient documents/records to this
+  zero-login surface; real documents require an authenticated
+  deployment. Every WP2/WP3 response carries synthetic_only +
+  synthetic_only_warning. Both endpoints are per-IP rate-limited
+  (30/min, src/rate_limit.py) behind a shared concurrency cap
+  (503 SERVER_BUSY when full).
 """
 from __future__ import annotations
 
@@ -64,8 +72,10 @@ import threading
 import time
 from typing import Any, Optional
 
-from fastapi import APIRouter, File, Form, UploadFile
+from fastapi import APIRouter, File, Form, Request, UploadFile
 from fastapi.responses import JSONResponse
+
+from src.rate_limit import rate_limited
 
 DISCLAIMER = (
     "Clinician/pharmacist decision support for a synthetic demo case only. "
@@ -73,6 +83,17 @@ DISCLAIMER = (
     "patient's full record before acting. UNASSESSED means not in database "
     "— clinical judgment required, not evidence of safety."
 )
+# Pre-merge audit P1-4: WP2/WP3 accept clinical-document-shaped
+# uploads on a zero-login demo surface. Every lab-slip / discharge-PDF
+# response (success and error) carries this warning explicitly; real
+# patient documents require an authenticated deployment first.
+SYNTHETIC_ONLY_WARNING = (
+    "SYNTHETIC DEMO ONLY — do not upload real patient documents or "
+    "records. This zero-login demo surface accepts synthetic/demo "
+    "documents only; real patient documents require an authenticated "
+    "deployment."
+)
+PDF_DISCLAIMER = DISCLAIMER + " " + SYNTHETIC_ONLY_WARNING
 UNASSESSED_BANNER = "UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)"
 TOPICAL_BANNER = ("TOPICAL_NOT_SYSTEMIC — topical/non-systemic product; "
                   "not assessed for systemic interactions and never "
@@ -117,6 +138,47 @@ class _OcrUnavailable(Exception):
 # cold concurrent burst queue behind one index build instead of racing
 # into N parallel 236k-entry builds (audit-03 P0-1, API-side guard).
 _match_lock = threading.Lock()
+
+# Concurrency cap for the CPU-heavy WP2/WP3 upload endpoints
+# (pre-merge audit P1-2), shared across both so lab-slip OCR and PDF
+# parsing together cannot saturate the threadpool. Excess work is
+# rejected immediately (503 SERVER_BUSY); a sync OCR/PDF thread
+# cannot be safely killed by a wall-clock timeout, so nothing queues
+# unboundedly behind it. Per-IP rate limits live in src/rate_limit.py
+# (voice pattern: 60 s sliding window, 429).
+_heavy_work_semaphore = threading.BoundedSemaphore(2)
+
+
+def _demo_upload_guard(request: Request, bucket: str):
+    """429/503 JSONResponse when rate/concurrency caps trip, else None.
+
+    Caller must release _heavy_work_semaphore when this returns None.
+    """
+    if rate_limited(request, bucket):
+        return JSONResponse(status_code=429, content={
+            "status": "RATE_LIMITED",
+            "detail": "too many requests from this address; retry "
+                      "after a minute",
+            "evaluation": None,
+            "requires_confirmation": False,
+            "requires_clinician_confirm": True,
+            "synthetic_only": True,
+            "synthetic_only_warning": SYNTHETIC_ONLY_WARNING,
+            "disclaimer": PDF_DISCLAIMER,
+        })
+    if not _heavy_work_semaphore.acquire(blocking=False):
+        return JSONResponse(status_code=503, content={
+            "status": "SERVER_BUSY",
+            "detail": "demo document processing is at its concurrency "
+                      "cap; retry shortly",
+            "evaluation": None,
+            "requires_confirmation": False,
+            "requires_clinician_confirm": True,
+            "synthetic_only": True,
+            "synthetic_only_warning": SYNTHETIC_ONLY_WARNING,
+            "disclaimer": PDF_DISCLAIMER,
+        })
+    return None
 
 
 def _extract_text(image_bytes: bytes) -> dict:
@@ -1149,3 +1211,465 @@ def scan_strip(
         matched=matched_all[0] if matched_all else None,
         matched_all=matched_all,
         evaluation=evaluation)
+
+
+# --------------------------------------------------------------------------
+# WP2: printed lab-slip OCR (POST /api/v1/demo/scan-lab-slip).
+# Reuses the exact scan-strip input security (8 MiB cap, magic-byte +
+# dimension validation via _validate_image) and the existing RapidOCR
+# path via _extract_text — no second OCR model, no durable disk
+# writes (transient multipart temp spool only, deleted after the
+# request; see IMAGE_PERSISTENCE), no external calls, no LLM. Parsing is the pure deterministic
+# src.ocr.lab_parser.parse_lab_lines (label-anchored regex +
+# plausibility ranges). Zero-PHI: the full OCR text/lines are NEVER
+# returned (a lab slip carries name/age/phone/UHID); only <=40-char
+# label-anchored raw_snippets ride along. Extracted values are drafts
+# behind requires_clinician_confirm=true — nothing is auto-applied or
+# auto-evaluated here. Plain ``def`` handler: threadpool, like
+# scan-strip, so OCR never blocks the event loop.
+# --------------------------------------------------------------------------
+LAB_DISCLAIMER = (
+    DISCLAIMER + " " + SYNTHETIC_ONLY_WARNING
+    + " Extracted lab values are OCR drafts only: a "
+    "clinician/pharmacist must confirm every value against the printed "
+    "report before use. A null lab means not extracted or rejected as "
+    "implausible — not a normal result."
+)
+_LAB_KEYS = ("egfr", "creatinine", "potassium", "inr", "hba1c")
+
+
+def _empty_extracted_labs() -> dict:
+    return {key: None for key in _LAB_KEYS}
+
+
+def _lab_provenance(data: bytes, started: float, **extra: Any) -> dict:
+    provenance = {
+        "parser": "src.ocr.lab_parser.parse_lab_lines "
+                  "(deterministic regex + plausibility ranges, no LLM)",
+        "external_calls": "none",
+        "image_persisted": False,
+        "image_persistence": IMAGE_PERSISTENCE,
+        "image_bytes": len(data),
+        "elapsed_ms": round((time.perf_counter() - started) * 1000, 2),
+    }
+    provenance.update(extra)
+    return provenance
+
+
+@router.post("/api/v1/demo/scan-lab-slip")
+def scan_lab_slip(request: Request, file: UploadFile = File(...)):
+    guard = _demo_upload_guard(request, "scan-lab-slip")
+    if guard is not None:
+        return guard
+    try:
+        return _scan_lab_slip(file)
+    finally:
+        _heavy_work_semaphore.release()
+
+
+def _scan_lab_slip(file: UploadFile):
+    started = time.perf_counter()
+    data = file.file.read(MAX_IMAGE_BYTES + 1)
+    if len(data) > MAX_IMAGE_BYTES:
+        return _error(413, "IMAGE_TOO_LARGE",
+                      f"uploaded image exceeds the {MAX_IMAGE_BYTES}-byte limit",
+                      synthetic_only=True,
+                      synthetic_only_warning=SYNTHETIC_ONLY_WARNING,
+                      disclaimer=LAB_DISCLAIMER)
+    invalid = _validate_image(data)
+    if invalid is not None:
+        body = json.loads(invalid.body)
+        body.update(synthetic_only=True,
+                    synthetic_only_warning=SYNTHETIC_ONLY_WARNING,
+                    disclaimer=LAB_DISCLAIMER)
+        return JSONResponse(status_code=invalid.status_code,
+                            content=body)
+
+    def unavailable(detail: str, provenance_detail: str):
+        # Honest 503 in scan-strip _error style; no fabricated labs.
+        return _error(
+            503, "OCR_UNAVAILABLE", detail,
+            requires_confirmation=True,
+            requires_clinician_confirm=True,
+            synthetic_only=True,
+            synthetic_only_warning=SYNTHETIC_ONLY_WARNING,
+            extracted_labs=_empty_extracted_labs(),
+            warnings=[],
+            disclaimer=LAB_DISCLAIMER,
+            provenance=_lab_provenance(data, started,
+                                       detail=provenance_detail))
+
+    try:
+        extract = _extract_text(data)
+        extract_status = str(extract.get("status") or "ok").lower()
+        if extract_status == "engine_unavailable":
+            raise _OcrUnavailable("src.ocr.engine reported engine_unavailable")
+        if extract_status == "invalid_image":
+            return _error(422, "INVALID_IMAGE",
+                          "uploaded image could not be decoded by the OCR "
+                          "preprocessor",
+                          synthetic_only=True,
+                          synthetic_only_warning=SYNTHETIC_ONLY_WARNING,
+                          disclaimer=LAB_DISCLAIMER)
+        # full_text is deliberately discarded: never returned (PHI).
+        lines, _full_text, lines_truncated = _normalise_lines(extract)
+        parse_lab_lines, parse_detail = _load_callable(
+            "src.ocr.lab_parser", "parse_lab_lines")
+        if parse_lab_lines is None:
+            raise _OcrUnavailable(parse_detail)
+        parsed = parse_lab_lines(lines)
+        if not isinstance(parsed, dict):
+            raise _OcrUnavailable(
+                "src.ocr.lab_parser.parse_lab_lines did not return a dict")
+    except _OcrUnavailable as exc:
+        return unavailable(
+            "OCR pipeline unavailable; no lab slip was read and no "
+            "lab values are fabricated", str(exc))
+    except Exception as exc:
+        return unavailable(
+            "OCR pipeline failed; no lab values are fabricated",
+            f"pipeline error ({type(exc).__name__})")
+
+    raw_labs = parsed.get("extracted_labs")
+    extracted_labs = _empty_extracted_labs()
+    if isinstance(raw_labs, dict):
+        for key in _LAB_KEYS:
+            entry = raw_labs.get(key)
+            if isinstance(entry, dict) and isinstance(
+                    entry.get("value"), (int, float)) \
+                    and not isinstance(entry.get("value"), bool) \
+                    and math.isfinite(entry["value"]):
+                extracted_labs[key] = {
+                    "value": float(entry["value"]),
+                    "unit": entry.get("unit"),
+                    "raw_snippet": str(entry.get("raw_snippet") or "")[:40],
+                    "confidence": entry.get("confidence"),
+                }
+    warnings = [str(w)[:200] for w in parsed.get("warnings") or []
+                if isinstance(w, str)]
+    found = any(entry is not None for entry in extracted_labs.values())
+    return {
+        "status": ("EXTRACTED_REQUIRES_CONFIRMATION" if found
+                   else "NO_LABS_FOUND"),
+        "detail": ("lab values extracted by offline OCR; clinician "
+                   "confirmation required before any use"
+                   if found else
+                   "no recognised lab values could be extracted from "
+                   "this image; enter values manually — this is not "
+                   "evidence of normal results"),
+        "requires_clinician_confirm": True,
+        "requires_confirmation": True,
+        "synthetic_only": True,
+        "synthetic_only_warning": SYNTHETIC_ONLY_WARNING,
+        "extracted_labs": extracted_labs,
+        "warnings": warnings,
+        "evaluation": None,
+        "disclaimer": LAB_DISCLAIMER,
+        "provenance": _lab_provenance(
+            data, started,
+            ocr_engine=extract.get("engine")
+            or "src.ocr.engine.extract_text",
+            line_count=len(lines),
+            lines_truncated=lines_truncated),
+    }
+# WP3: discharge-summary PDF drop. Printed-text PDFs only (no OCR of
+# scanned pages, no LLM, no disk persistence, no external calls).
+# Candidates go through the exact scan-strip matcher + normalisation +
+# tiering, and NOTHING is evaluated or applied here: the clinician
+# confirms the candidate set first (requires_clinician_confirm).
+# Raw PDF text / demographics are never echoed in the response.
+# --------------------------------------------------------------------------
+MAX_PDF_BYTES = 8 * 1024 * 1024
+PDF_PERSISTENCE = ("transient multipart temp spool only, deleted after "
+                   "request; never stored")
+
+
+def _pdf_safe_candidate(candidate: dict) -> dict:
+    """Copy of a candidate safe to return from the PDF endpoint.
+
+    Audit P0-1: a discharge line can carry an unlabelled patient name
+    on the same line as a medicine ("Ramesh Rao Tab. Telma-H 40mg
+    OD"); the matcher then fuzzy-matches name tokens to lookalike
+    brands and the raw span rides out as matched_text, leaking the
+    name. The PDF response therefore NEVER returns raw matched_text:
+    it is replaced with the candidate's own brand (key kept for
+    scan-strip shape parity; scan-strip behaviour is unchanged).
+    Tier/brand/salts are untouched."""
+    safe = dict(candidate)
+    if "matched_text" in safe:
+        safe["matched_text"] = safe["brand"]
+    return safe
+
+
+def _pdf_safe_mention(mention: dict) -> dict:
+    """Mention copy with raw-span fields replaced by the brand.
+
+    mention_key is derived from the raw matched span, so it leaks the
+    same way matched_text does; both are re-derived from the brand."""
+    safe = dict(mention)
+    safe["matched_text"] = safe["brand"]
+    safe["mention_key"] = _norm_brand(str(safe["brand"]))
+    return safe
+
+
+@router.post("/api/v1/demo/parse-discharge-pdf")
+def parse_discharge_pdf(request: Request, file: UploadFile = File(...)):
+    guard = _demo_upload_guard(request, "parse-discharge-pdf")
+    if guard is not None:
+        return guard
+    try:
+        return _parse_discharge_pdf(file)
+    finally:
+        _heavy_work_semaphore.release()
+
+
+def _parse_discharge_pdf(file: UploadFile):
+    started = time.perf_counter()
+
+    def pdf_error(status_code: int, code: str, detail: str, **extra: Any):
+        extra.setdefault("synthetic_only", True)
+        extra.setdefault("synthetic_only_warning",
+                         SYNTHETIC_ONLY_WARNING)
+        extra.setdefault("disclaimer", PDF_DISCLAIMER)
+        return _error(status_code, code, detail, candidates=[],
+                      requires_clinician_confirm=True, **extra)
+
+    data = file.file.read(MAX_PDF_BYTES + 1)
+    if len(data) > MAX_PDF_BYTES:
+        return pdf_error(413, "PDF_TOO_LARGE",
+                         f"uploaded PDF exceeds the {MAX_PDF_BYTES}-byte limit")
+    if not data.startswith(b"%PDF-"):
+        return pdf_error(400, "INVALID_PDF",
+                         "uploaded file is not a PDF (magic bytes mismatch)")
+
+    # Lazy import: pdf_parser itself imports pypdf lazily, so a missing
+    # pypdf degrades this endpoint to an honest 503 and never breaks
+    # the rest of the OCR router at boot.
+    from src.ocr.pdf_parser import (
+        InvalidPdfError, PdfParserUnavailable, PdfTooLargeError,
+        extract_pdf_lines, medication_candidate_lines_meta,
+    )
+    try:
+        extracted = extract_pdf_lines(data)
+    except PdfTooLargeError:
+        # Size / page-count / decompressed-content cap, checked
+        # before extraction allocated the text (audit P1-1).
+        return pdf_error(
+            413, "PDF_TOO_LARGE",
+            "uploaded PDF exceeds the safety limit (file size, page "
+            "count, or decompressed content); no parse was performed")
+    except PdfParserUnavailable:
+        return pdf_error(
+            503, "PDF_PARSER_UNAVAILABLE",
+            "PDF parser (pypdf) is not installed on this server; no "
+            "parse was performed and no result is fabricated",
+            provenance={"external_calls": "none", "file_persisted": False,
+                        "file_persistence": PDF_PERSISTENCE})
+    except InvalidPdfError:
+        return pdf_error(400, "INVALID_PDF",
+                         "uploaded PDF could not be parsed")
+
+    provenance: dict[str, Any] = {
+        "parser": "pypdf (in-memory, io.BytesIO)",
+        "matcher": "src.ocr.matcher.match_medicines",
+        "external_calls": "none",
+        "file_persisted": False,
+        "file_persistence": PDF_PERSISTENCE,
+        "pdf_bytes": len(data),
+        "page_count": extracted["page_count"],
+        "pages_extracted": extracted["pages_extracted"],
+        "extracted_line_count": len(extracted["lines"]),
+        "extraction_truncated": extracted["truncated"],
+        "candidates_may_be_truncated": False,
+    }
+
+    def truncation_detail(base: str, *, candidate_lines: int = 0,
+                          mention_count: Optional[int] = None,
+                          candidates_len: int = 0,
+                          candidate_lines_capped: bool = False) -> str:
+        """Append honest truncation disclosure (audit P1-3) to detail
+        and set provenance candidates_may_be_truncated. Disclosure is
+        required in the ok branch too, not only on failure paths."""
+        notes = []
+        page_count = extracted["page_count"]
+        pages_read = extracted["pages_extracted"]
+        if page_count is not None and pages_read < page_count:
+            notes.append(
+                f"only the first {pages_read} of {page_count} pages "
+                "were read; medicines on later pages were not seen")
+        if extracted.get("lines_truncated"):
+            notes.append(
+                "extracted text hit the safety line/character cap; "
+                "later lines were not read")
+        may_truncate = bool(notes) or candidate_lines_capped
+        if candidate_lines_capped:
+            notes.append(
+                "medication-like lines hit the candidate-line cap; "
+                "some lines were not matched")
+        # Matcher/response candidate cap: at the cap, further
+        # candidates may have been dropped by the matcher itself.
+        if candidates_len >= MAX_CANDIDATES_OUT:
+            may_truncate = True
+            notes.append(
+                f"candidate list is at the {MAX_CANDIDATES_OUT}-item "
+                "cap; further candidates may have been dropped")
+        if mention_count is not None and candidate_lines > mention_count:
+            may_truncate = True
+            notes.append(
+                f"{candidate_lines} medication-like line(s) read but "
+                f"{mention_count} mention(s) returned; some lines may "
+                "not be represented - verify against the full "
+                "discharge list")
+        provenance["candidates_may_be_truncated"] = may_truncate
+        if not notes:
+            return base
+        sep = " " if base.rstrip().endswith((".", "!", "?")) else ". "
+        return base + sep + "Truncation disclosure: " + "; ".join(notes) + "."
+
+    def finish(status: str, **updates: Any):
+        provenance["elapsed_ms"] = round(
+            (time.perf_counter() - started) * 1000, 2)
+        body: dict[str, Any] = {
+            "status": status,
+            "candidates": [],
+            "candidate_count": 0,
+            "candidates_truncated": False,
+            "mentions": [],
+            "mention_count": 0,
+            "topical_not_assessed": [],
+            "evaluation": None,
+            "requires_confirmation": True,
+            "requires_clinician_confirm": True,
+            "synthetic_only": True,
+            "synthetic_only_warning": SYNTHETIC_ONLY_WARNING,
+            "disclaimer": PDF_DISCLAIMER,
+            "provenance": provenance,
+        }
+        body.update(updates)
+        return body
+
+    if extracted["status"] == "ENCRYPTED_PDF_UNSUPPORTED":
+        return finish(
+            "ENCRYPTED_PDF_UNSUPPORTED",
+            detail="password-protected PDF cannot be parsed; upload an "
+                   "unencrypted copy or use strip scan — nothing was "
+                   "read from the file")
+
+    total_chars = sum(len(line) for line in extracted["lines"])
+    if total_chars < 20:
+        return finish(
+            "SCANNED_PDF_UNSUPPORTED_USE_STRIP_SCAN",
+            detail=truncation_detail(
+                "no printed text could be extracted (scanned/image-"
+                "only PDF); use strip scan instead — nothing was "
+                "evaluated"))
+
+    candidate_meta = medication_candidate_lines_meta(extracted["lines"])
+    candidate_texts = candidate_meta["lines"]
+    provenance["candidate_line_count"] = len(candidate_texts)
+    provenance["candidate_lines_total"] = \
+        candidate_meta["total_candidate_lines"]
+    if not candidate_texts:
+        return finish(
+            "UNASSESSED", banner=UNASSESSED_BANNER,
+            detail=truncation_detail(
+                "no medication-like lines were found in the first "
+                f"{extracted['pages_extracted']} page(s); clinical "
+                "judgment required — this is not evidence that the "
+                "discharge list is empty or safe",
+                candidate_lines=0, mention_count=0))
+
+    # Printed text has no OCR confidence: confidence=None, exactly as
+    # a bare-text line reaches the matcher from scan-strip. Same
+    # normalisation, tiering and topical inheritance as scan-strip,
+    # so safety tiers are identical across both entry points.
+    lines = [{"text": text, "confidence": None} for text in candidate_texts]
+    try:
+        match = _match_medicines(lines)
+    except _OcrUnavailable as exc:
+        return pdf_error(
+            503, "MATCHER_UNAVAILABLE",
+            "medicine matcher unavailable; no parse result is fabricated",
+            banner=UNASSESSED_BANNER,
+            provenance={**provenance, "detail": str(exc)})
+    except Exception as exc:
+        return pdf_error(
+            503, "MATCHER_UNAVAILABLE",
+            "medicine matcher failed; no parse result is fabricated",
+            banner=UNASSESSED_BANNER,
+            provenance={**provenance,
+                        "detail": f"matcher error ({type(exc).__name__})"})
+
+    raw_candidates = match.get("candidates") or []
+    candidates = [c for c in (_normalise_candidate(r) for r in raw_candidates
+                              if isinstance(raw_candidates, list)) if c]
+    match_status = match.get("status")
+    match_status = (str(match_status).strip().lower()
+                    if isinstance(match_status, str) else None)
+    requires_confirmation = bool(match.get("requires_confirmation"))
+    for index, candidate in enumerate(candidates):
+        candidate["tier"] = _candidate_tier(
+            candidate, match_status, requires_confirmation, index == 0)
+    _inherit_topical_composition(candidates, lines)
+
+    mentions = _mentions(candidates)
+    usable = [c for c in candidates if c["tier"] != "unassessed"]
+    topical_not_assessed = []
+    for mention in mentions:
+        if mention.get("systemic", True):
+            continue
+        hit = next((c for c in usable
+                    if _norm_brand(c["brand"]) == _norm_brand(mention["brand"])
+                    and _norm_brand(str(c.get("matched_text") or c["brand"]))
+                    == mention["mention_key"]), None)
+        if hit is not None:
+            topical_not_assessed.append({
+                "brand": hit["brand"], "kind": hit["kind"],
+                "systemic": False, "status": "TOPICAL_NOT_SYSTEMIC",
+                "salts": hit["salts"], "score": hit["score"],
+                "tier": hit["tier"],
+                # Never raw matched_text from a PDF (audit P0-1).
+                "matched_text": hit["brand"],
+                "reason": "topical/non-systemic — not assessed for "
+                          "systemic interactions",
+            })
+    matcher_provenance = match.get("provenance")
+    provenance["matcher_provenance"] = matcher_provenance
+    provenance["degraded"] = matcher_provenance == "demo_seed_only"
+    lexicon_size = match.get("lexicon_size")
+    provenance["lexicon_size"] = (lexicon_size
+                                  if isinstance(lexicon_size, int) else None)
+
+    capped = candidate_meta["candidate_lines_truncated"]
+    if not usable:
+        return finish(
+            "UNASSESSED", banner=UNASSESSED_BANNER,
+            candidates=[_pdf_safe_candidate(c)
+                        for c in candidates[:MAX_CANDIDATES_OUT]],
+            candidate_count=min(len(candidates), MAX_CANDIDATES_OUT),
+            candidates_truncated=len(candidates) >= MAX_CANDIDATES_OUT,
+            detail=truncation_detail(
+                "medication-like lines were found but none could be "
+                "identified in the offline lexicon; clinical "
+                "judgment required — not evidence of safety",
+                candidate_lines=len(candidate_texts), mention_count=0,
+                candidates_len=len(candidates),
+                candidate_lines_capped=capped))
+    return finish(
+        "ok",
+        detail=truncation_detail(
+            "candidates only — nothing has been applied or "
+            "evaluated; a clinician must confirm every candidate "
+            "before it enters the regimen",
+            candidate_lines=len(candidate_texts),
+            mention_count=len(mentions),
+            candidates_len=len(candidates),
+            candidate_lines_capped=capped),
+        candidates=[_pdf_safe_candidate(c)
+                    for c in candidates[:MAX_CANDIDATES_OUT]],
+        candidate_count=min(len(candidates), MAX_CANDIDATES_OUT),
+        candidates_truncated=len(candidates) >= MAX_CANDIDATES_OUT,
+        mentions=[_pdf_safe_mention(m) for m in mentions],
+        mention_count=len(mentions),
+        topical_not_assessed=topical_not_assessed,
+        topical_banner=TOPICAL_BANNER if topical_not_assessed else None)
