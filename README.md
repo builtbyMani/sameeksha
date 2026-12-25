@@ -16,6 +16,8 @@ on every check, which is how alert fatigue is avoided.
 Avishkaar Season 4, Physical Track finals build. Synthetic demo data only;
 not deployed for clinical use.
 
+**Patient mobile app (frontend):** https://github.com/builtbyMani/sameeksha-frontend
+
 ---
 
 ## Why it exists
