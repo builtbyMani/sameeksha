@@ -1,5 +1,5 @@
 {
-  "_fixture_notice": "TEST FIXTURE ONLY - plan demo brands for Manikanta engine development. Replaced by Manasa's data/indian_fdc_map.json (100 brands) when it lands. Compositions per 03-clinical-demo.md audit; frequencies marked assumption must be verified per patient. Brand+strength variants for demo brands added 23 Dec 2026 (reaudit-01 P1-2); generic strength-strip parsing lives in src/normalization/fdc.py.",
+  "_fixture_notice": "TEST FIXTURE ONLY - plan demo brands for Manikanta engine development. Replaced by Manasa's data/indian_fdc_map.json (100 brands) when it lands. Compositions per 03-clinical-demo.md audit; frequencies marked assumption must be verified per patient. Brand+strength variants for demo brands added 23 Dec 2026 (reaudit-01 P1-2); generic strength-strip parsing lives in src/normalization/fdc.py. Brufen 400 / Clopilet 75 / Deplatt 75 / Warf 5 single-salt entries added (peak audit fix P1-6b); bare brand names resolve via strength-strip with dose unverified.",
   "_source": "docs/avishkaar-v2/MASTER_PLAN_V2.md + ladip-avishkaar-v2-audits/03-clinical-demo.md",
   "brands": {
     "Acitrom": {
@@ -34,6 +34,38 @@
         }
       ]
     },
+    "Brufen 400": {
+      "default_frequency_per_day": 3,
+      "frequency_is_assumption": true,
+      "note": "Ibuprofen 400mg alone (no paracetamol - not Combiflam). Verify strip strength/frequency.",
+      "salts": [
+        {
+          "atc": "M01AE01",
+          "classes": [
+            "nsaid",
+            "cumulative_toxicity"
+          ],
+          "dose_mg": 400,
+          "inn": "ibuprofen",
+          "usan": "ibuprofen"
+        }
+      ]
+    },
+    "Clopilet 75": {
+      "default_frequency_per_day": 1,
+      "note": "Clopidogrel 75mg alone. Verify strip strength.",
+      "salts": [
+        {
+          "atc": "B01AC04",
+          "classes": [
+            "antiplatelet"
+          ],
+          "dose_mg": 75,
+          "inn": "clopidogrel",
+          "usan": "clopidogrel"
+        }
+      ]
+    },
     "Combiflam": {
       "default_frequency_per_day": 3,
       "frequency_is_assumption": true,
@@ -57,6 +89,21 @@
           "dose_mg": 325,
           "inn": "paracetamol",
           "usan": "acetaminophen"
+        }
+      ]
+    },
+    "Deplatt 75": {
+      "default_frequency_per_day": 1,
+      "note": "Clopidogrel 75mg alone. Verify strip strength.",
+      "salts": [
+        {
+          "atc": "B01AC04",
+          "classes": [
+            "antiplatelet"
+          ],
+          "dose_mg": 75,
+          "inn": "clopidogrel",
+          "usan": "clopidogrel"
         }
       ]
     },
@@ -316,6 +363,24 @@
           "dose_mg": null,
           "inn": "diclofenac",
           "usan": "diclofenac"
+        }
+      ]
+    },
+    "Warf 5": {
+      "default_frequency_per_day": 1,
+      "note": "Warfarin 5mg alone (other strengths exist) - verify strip. NOT acenocoumarol/Acitrom.",
+      "salts": [
+        {
+          "atc": "B01AA03",
+          "classes": [
+            "coumarin_vka",
+            "anticoagulant",
+            "nti_high_alert",
+            "lab_dependent_inr"
+          ],
+          "dose_mg": 5,
+          "inn": "warfarin",
+          "usan": "warfarin"
         }
       ]
     },

@@ -201,14 +201,17 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
     potassium = labs.get("potassium", labs.get("potassium_mmol_l"))
     age = labs.get("age", labs.get("age_years"))
     weight = labs.get("weight_kg")
+    lab_age_days = labs.get("lab_age_days")
     # Finite + plausible-range validation (reaudit-01 P1-4): NaN/inf or
     # impossible values are rejected outright - they must never reach
     # the collapse gate (NaN comparisons are all False, which previously
     # let NaN eGFR collapse baseline alerts).
     _ranges = {"egfr": (0, 200), "inr": (0.5, 20), "potassium": (1.0, 10.0),
-               "age": (0, 120), "weight_kg": (2, 500)}
+               "age": (0, 120), "weight_kg": (2, 500),
+               "lab_age_days": (0, 3650)}
     for _name, _val in (("egfr", egfr), ("inr", inr), ("potassium", potassium),
-                        ("age", age), ("weight_kg", weight)):
+                        ("age", age), ("weight_kg", weight),
+                        ("lab_age_days", lab_age_days)):
         if _val is None:
             continue
         if isinstance(_val, bool) or not isinstance(_val, (int, float)):
@@ -254,7 +257,8 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
     # and any unmodelled context/lab key are flagged UNASSESSED -
     # never silently accepted and dropped.
     _recognised_labs = {"egfr", "egfr_ml_min_1_73", "inr", "potassium",
-                        "potassium_mmol_l", "age", "age_years", "weight_kg"}
+                        "potassium_mmol_l", "age", "age_years", "weight_kg",
+                        "lab_age_days"}
     _unsupported_keys = {
         "pregnant", "pregnancy", "trimester", "breastfeeding",
         "lactating", "lactation", "dialysis", "haemodialysis",
@@ -499,13 +503,127 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
             "anticoagulant" in _classes(e) for e in salt_by_inn.values()):
         labs_safe = False; lab_gate_reasons.append(f"INR {inr} >3 on anticoagulant")
 
+    # ---- lab freshness (WP1, clinician-review-pending) ----
+    # Stale labs (>30 days) suspend baseline safety clearance ONLY for
+    # pairs involving a narrow-therapeutic-index / renal-sensitive salt
+    # in the baseline; pairs not involving one may still collapse.
+    # Peak audit fix P1-4 (freshness honesty, semantics):
+    #  * lab_age_days with NO actual lab values (eGFR/potassium/INR all
+    #    absent) is LAB_AGE_SUPPLIED_NO_LABS, never LAB_FRESH - an age
+    #    for nonexistent labs claims nothing. This takes precedence
+    #    over fresh/stale; stale-sensitive salts, if any, are still
+    #    listed in the affected_* fields and named in the message.
+    #  * A sensitive salt in ADDITIONS (not only baseline) with stale
+    #    labs is LAB_STALE_RECHECK: the delta was assessed against
+    #    stale labs. Collapse logic is unchanged - additions never
+    #    collapse, and only baseline pairs involving a baseline
+    #    sensitive salt are blocked from collapsing (_stale_affected
+    #    stays baseline-only); affected_salts is the union, split into
+    #    affected_baseline_salts / affected_addition_salts.
+    #  * Stale with no sensitive salt anywhere keeps
+    #    LAB_STALE_NO_AFFECTED_BASELINE_SALT, and the summary carries
+    #    an explicit stale-labs caveat (see summary construction) so
+    #    it never reads as a clean "labs supplied" clearance.
+    _STALE_SENSITIVE = {"metformin", "digoxin", "lithium",
+                        "acenocoumarol", "warfarin", "methotrexate"}
+    _stale = lab_age_days is not None and lab_age_days > 30
+    _stale_affected = sorted(_STALE_SENSITIVE & baseline_inns) \
+        if _stale else []
+    _stale_addition_affected = sorted(_STALE_SENSITIVE & addition_inns) \
+        if _stale else []
+    _no_lab_values = egfr is None and potassium is None and inr is None
+    if lab_age_days is None:
+        lab_freshness = {
+            "status": "LAB_AGE_NOT_SUPPLIED", "lab_age_days": None,
+            "threshold_days": 30, "affected_salts": [],
+            "affected_baseline_salts": [], "affected_addition_salts": [],
+            "message": ("Lab age not supplied; freshness not assessed "
+                        "and no freshness clearance is claimed."),
+            "provenance": "lab_freshness_rule_clinician_review_pending"}
+    elif _no_lab_values:
+        _sensitive_any = sorted(set(_stale_affected)
+                                | set(_stale_addition_affected))
+        lab_freshness = {
+            "status": "LAB_AGE_SUPPLIED_NO_LABS",
+            "lab_age_days": lab_age_days, "threshold_days": 30,
+            "affected_salts": _sensitive_any,
+            "affected_baseline_salts": _stale_affected,
+            "affected_addition_salts": _stale_addition_affected,
+            "message": (f"Lab age ({lab_age_days} days) supplied but no "
+                        "actual lab values (eGFR, potassium, INR) were "
+                        "supplied; there are no labs whose freshness "
+                        "could be claimed - clinician to supply/review "
+                        "actual results."
+                        + (f" The stated age is also >30 days (stale) "
+                           f"with {', '.join(_sensitive_any)} in the "
+                           "regimen; fresh labs are required before any "
+                           "clearance." if _sensitive_any else "")),
+            "provenance": "lab_freshness_rule_clinician_review_pending"}
+    elif lab_age_days <= 30:
+        lab_freshness = {
+            "status": "LAB_FRESH", "lab_age_days": lab_age_days,
+            "threshold_days": 30, "affected_salts": [],
+            "affected_baseline_salts": [], "affected_addition_salts": [],
+            "message": "Labs are <=30 days old.",
+            "provenance": "lab_freshness_rule_clinician_review_pending"}
+    elif _stale_affected or _stale_addition_affected:
+        if _stale_addition_affected and _stale_affected:
+            _stale_message = (
+                "Labs are >30 days old; baseline safety clearance "
+                "suspended until fresh labs are reviewed, and the "
+                "addition(s) involving "
+                f"{', '.join(_stale_addition_affected)} were assessed "
+                "against stale labs - recheck with fresh labs.")
+        elif _stale_addition_affected:
+            _stale_message = (
+                "Labs are >30 days old; the addition(s) involving "
+                f"{', '.join(_stale_addition_affected)} were assessed "
+                "against stale labs - recheck with fresh labs before "
+                "relying on this delta assessment.")
+        else:
+            _stale_message = (
+                "Labs are >30 days old; baseline safety clearance "
+                "suspended until fresh labs are reviewed.")
+        lab_freshness = {
+            "status": "LAB_STALE_RECHECK", "lab_age_days": lab_age_days,
+            "threshold_days": 30,
+            "affected_salts": sorted(set(_stale_affected)
+                                     | set(_stale_addition_affected)),
+            "affected_baseline_salts": _stale_affected,
+            "affected_addition_salts": _stale_addition_affected,
+            "message": _stale_message,
+            "provenance": "lab_freshness_rule_clinician_review_pending"}
+    else:
+        lab_freshness = {
+            "status": "LAB_STALE_NO_AFFECTED_BASELINE_SALT",
+            "lab_age_days": lab_age_days, "threshold_days": 30,
+            "affected_salts": [],
+            "affected_baseline_salts": [], "affected_addition_salts": [],
+            "message": ("Labs are >30 days old (stale), but no narrow-"
+                        "therapeutic-index / renal-sensitive salt "
+                        "(metformin, digoxin, lithium, acenocoumarol, "
+                        "warfarin, methotrexate) is in the baseline or "
+                        "additions; no clearance is suspended by this "
+                        "rule and freshness is not claimed - clinician "
+                        "to verify lab recency."),
+            "provenance": "lab_freshness_rule_clinician_review_pending"}
+    _stale_recheck = lab_freshness["status"] == "LAB_STALE_RECHECK"
+
     collapsed_baseline: list[dict] = []
     baseline_not_collapsed: list[dict] = []
     for alert in static_alerts:
         if not alert["is_baseline_pair"] or alert["is_delta"]:
             continue
         never, reason = _never_collapse(alert, salt_by_inn)
-        if never:
+        _stale_pair = sorted(set(alert["pair"]) & set(_stale_affected))
+        if _stale_pair:
+            baseline_not_collapsed.append({**alert, "never_collapse_reason":
+                f"LAB_STALE_RECHECK: labs {lab_age_days} days old (>30); "
+                f"baseline collapse blocked for pair involving "
+                f"{', '.join(_stale_pair)} until fresh labs are reviewed"
+                + (f"; also never auto-collapses: {reason}" if never else ""),
+                "visibility": "visible, expandable, audit-logged"})
+        elif never:
             baseline_not_collapsed.append({**alert, "never_collapse_reason": reason,
                                            "visibility": "visible, expandable, audit-logged"})
         elif baseline_reviewed and labs_safe:
@@ -619,12 +737,16 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
     lab_alerts: list[dict] = []
     notes: list[str] = []
 
-    def lab_alert(level, title, mechanism, alternative, lab, salts_involved):
+    def lab_alert(level, title, mechanism, alternative, lab, salts_involved,
+                  code=None):
         lab_alerts.append({
             "level": level, "syndrome": "lab_drift", "title": title,
+            "code": code,
             "mechanism": mechanism, "safer_alternative": alternative,
             "lab_to_order": lab, "salts": salts_involved,
-            "provenance": [{"type": "LAB_RULE", "labs": labs}],
+            "provenance": [{"type": "LAB_RULE", "labs": labs,
+                            "citation_status":
+                                "lab_rule_clinician_review_pending"}],
         })
 
     has = lambda inn: inn in salt_by_inn  # noqa: E731
@@ -649,7 +771,8 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                       "clinician-considered option, subject to cost/history), with "
                       "glucose monitoring during transition.",
                       "Consider repeat creatinine/eGFR, electrolytes, bicarbonate/lactate if unwell, and glucose review.",
-                      ["metformin"] + (["glimepiride"] if has("glimepiride") else []))
+                      ["metformin"] + (["glimepiride"] if has("glimepiride") else []),
+                      code="METFORMIN_EGFR_RED")
         elif has("metformin") and egfr < 45:
             lab_alert("moderate",
                       "Metformin caution at eGFR 30-44 (amber zone)",
@@ -657,7 +780,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                       "range; benefit/risk reassessment and closer monitoring advised.",
                       "Clinician to consider dose review, sick-day guidance, and more frequent renal monitoring.",
                       "Consider creatinine/eGFR trend and B12.",
-                      ["metformin"])
+                      ["metformin"], code="METFORMIN_EGFR_AMBER")
         if egfr < 30 and by_class("thiazide_diuretic"):
             lab_alert("moderate",
                       "Thiazide efficacy likely reduced at eGFR <30 - review diuretic choice",
@@ -666,7 +789,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                       "stage 4 CKD - do not claim HCTZ 'stops working').",
                       "Clinician to review diuretic choice, electrolytes and BP; assess cause of eGFR fall (AKI vs CKD progression).",
                       "Consider electrolytes, creatinine trend and BP review.",
-                      by_class("thiazide_diuretic"))
+                      by_class("thiazide_diuretic"), code="THIAZIDE_EGFR_AMBER")
         if egfr < 30 and (by_class("arb") or by_class("ace_inhibitor")):
             lab_alert("moderate",
                       "ARB/ACE inhibitor review at eGFR <30",
@@ -674,19 +797,21 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                       "hyperkalaemia, hypotension and AKI contribution; assess cause of the fall.",
                       "Clinician to review continuation/dose with nephrology input where available; sick-day rules counselling.",
                       "Consider potassium, creatinine trend and BP.",
-                      by_class("arb") + by_class("ace_inhibitor"))
+                      by_class("arb") + by_class("ace_inhibitor"),
+                      code="RAAS_EGFR_AMBER")
         if egfr < 45 and by_class("nsaid"):
             lab_alert("major",
                       "Oral NSAID with eGFR <45 - renal risk",
                       f"eGFR {egfr} with an oral NSAID in the regimen: AKI and fluid/BP risks are amplified.",
                       "Clinician to consider avoiding oral NSAID; consider paracetamol within cap or topical therapy for localised pain.",
                       "Consider creatinine, potassium and BP within ~3-7 days.",
-                      by_class("nsaid"))
+                      by_class("nsaid"), code="NSAID_EGFR_RED")
         if egfr < 45 and has("digoxin"):
             lab_alert("moderate", "Digoxin caution at reduced eGFR",
                       f"eGFR {egfr}: digoxin clearance falls; toxicity risk rises.",
                       "Clinician to consider dose/level review.",
-                      "Consider digoxin level, potassium and ECG.", ["digoxin"])
+                      "Consider digoxin level, potassium and ECG.", ["digoxin"],
+                      code="DIGOXIN_EGFR_AMBER")
         if egfr < 30 and by_class("sulfonylurea") and not (
                 has("metformin") and has("glimepiride")):
             # else glimepiride hypoglycaemia already inside metformin FDC card (P1-3)
@@ -694,7 +819,8 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                       "Sulfonylurea hypoglycaemia risk at eGFR <30",
                       f"eGFR {egfr}: reduced metabolite elimination raises sulfonylurea hypoglycaemia risk.",
                       "Clinician to review sulfonylurea choice/dose and hypoglycaemia counselling.",
-                      "Consider glucose monitoring review.", by_class("sulfonylurea"))
+                      "Consider glucose monitoring review.", by_class("sulfonylurea"),
+                      code="SULFONYLUREA_EGFR_AMBER")
 
     if potassium is not None:
         # Context-aware potassium (reaudit-01 P1-5): abnormal K+ is
@@ -707,7 +833,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
         hypo_context = ((["digoxin"] if has("digoxin") else [])
                         + by_class("qt_prolonging") + by_class("diuretic")
                         + by_class("arb") + by_class("ace_inhibitor"))
-        if potassium > 5.5:
+        if potassium >= 5.5:
             lab_alert("major", "Hyperkalaemia - urgent clinician review",
                       f"Potassium {potassium} mmol/L requires urgent review in "
                       "its own right"
@@ -718,7 +844,8 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                          "explains it - confirm result and cause."),
                       "Clinician to assess urgently per local hyperkalaemia protocol; review culprit drugs.",
                       "Consider repeat potassium, ECG, creatinine/eGFR.",
-                      sorted(set(raas_context)))
+                      sorted(set(raas_context)),
+                      code="HYPERKALEMIA_DRIFT_RED")
         elif potassium > 5.0:
             lab_alert("moderate",
                       "Potassium above 5.0 on RAAS-active therapy"
@@ -732,7 +859,8 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                          "amplification is claimed."),
                       "Clinician to consider dose review and dietary/supplement review.",
                       "Consider repeat potassium and creatinine.",
-                      sorted(set(raas_context)))
+                      sorted(set(raas_context)),
+                      code="HYPERKALEMIA_DRIFT_AMBER")
         if potassium < 3.0:
             lab_alert("major", "Hypokalaemia - urgent clinician review",
                       f"Potassium {potassium} mmol/L is severely low and "
@@ -745,7 +873,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                          "regimen - confirm result and cause."),
                       "Clinician to assess urgently per local hypokalaemia protocol; consider potassium correction and culprit review.",
                       "Consider repeat electrolytes, magnesium and ECG.",
-                      sorted(set(hypo_context)))
+                      sorted(set(hypo_context)), code="HYPOKALEMIA_RED")
         elif potassium < 3.5:
             lab_alert("moderate",
                       "Hypokalaemia amplifies digoxin/QT risk"
@@ -762,22 +890,69 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
                                  if hypo_context else "")),
                       "Clinician to consider potassium correction and culprit review.",
                       "Consider repeat electrolytes, magnesium and ECG.",
-                      sorted(set(hypo_context)))
+                      sorted(set(hypo_context)), code="HYPOKALEMIA_AMBER")
 
     anticoagulants = by_class("anticoagulant")
+    # INR compounding (WP1, clinician-review-pending). DEVIATION from
+    # the blueprint's INN list (peak audit fix P1-6a): scope is now
+    # class-based - ANY resolved salt carrying the systemic "nsaid"
+    # class or the "antiplatelet" class compounds, plus the blueprint
+    # antiplatelet INNs checked defensively via inn+usan (aspirin is
+    # the canonical INN; acetylsalicylic acid resolves to aspirin).
+    # This intentionally produces MORE compounding warnings than the
+    # blueprint list (e.g. ketorolac, etoricoxib, mefenamic acid,
+    # cilostazol, dipyridamole now compound) - clinician-review-
+    # pending. Topical diclofenac still does NOT trigger: topical
+    # forms ("diclofenac gel", "Volini Gel") never resolve to a
+    # systemic salt in this engine (UNMAPPED/unknown_drug; the OCR
+    # layer labels them TOPICAL_NOT_SYSTEMIC and never engine-
+    # evaluates them as oral medicines), so no regimen salt carries
+    # the nsaid class from a topical product.
+    _COMPOUNDING_INNS = {"aspirin", "acetylsalicylic acid", "clopidogrel",
+                         "prasugrel", "ticagrelor", "aceclofenac",
+                         "ibuprofen", "diclofenac", "naproxen"}
+    _compounding_present = any(
+        _classes(e) & {"nsaid", "antiplatelet"}
+        or e["inn"] in _COMPOUNDING_INNS
+        or str(e.get("usan") or "").lower() in _COMPOUNDING_INNS
+        for e in salts)
+    _inr_compound_note = (
+        " Compounded by concurrent antiplatelet/NSAID therapy."
+        if inr is not None and inr > 3.5 and _compounding_present else "")
+    # Dual vitamin-K-antagonist therapy (audit #2): two distinct
+    # coumarin salts (acenocoumarol + warfarin) are duplicate
+    # anticoagulation, not two independent therapies. Same INR > 3.5
+    # trigger as the antiplatelet/NSAID compounding note above, for
+    # consistency: at INR 3.0-3.5 the amber card fires without this
+    # note, and at INR <= 3.0 no INR card fires at all. No broad
+    # same-class duplication card is added (scope); this compounding
+    # note on the INR card is the disclosure.
+    _vka_salts = sorted({e["inn"] for e in salts
+                         if e["inn"] in ("acenocoumarol", "warfarin")})
+    _dual_vka_note = (
+        " Compounded by dual Vitamin K antagonist therapy ("
+        + " + ".join(_vka_salts)
+        + ") - duplicate anticoagulation."
+        if inr is not None and inr > 3.5 and len(_vka_salts) > 1
+        else "")
+    _inr_compound_note += _dual_vka_note
     if inr is not None and not anticoagulants:
         notes.append("INR supplied but no anticoagulant in regimen: no INR effect modelled (not applicable).")
     elif inr is not None and anticoagulants:
         if inr > 4.0:
             lab_alert("major", "INR above 4 on coumarin anticoagulant - bleeding risk",
-                      f"INR {inr} on {', '.join(anticoagulants)}: supratherapeutic for most indications; indication-specific target must be confirmed.",
+                      f"INR {inr} on {', '.join(anticoagulants)}: supratherapeutic for most indications; indication-specific target must be confirmed."
+                      + _inr_compound_note,
                       "Clinician to review per local anticoagulation protocol; assess bleeding, interacting drugs, diet and adherence.",
-                      "Consider repeat INR and haemoglobin.", anticoagulants)
+                      "Consider repeat INR and haemoglobin.", anticoagulants,
+                      code="INR_DRIFT_RED")
         elif inr > 3.0:
             lab_alert("moderate", "INR above 3 on coumarin anticoagulant - review target",
-                      f"INR {inr}: above range for many indications (some valve targets differ - confirm indication).",
+                      f"INR {inr}: above range for many indications (some valve targets differ - confirm indication)."
+                      + _inr_compound_note,
                       "Clinician to review dose, interactions and bleeding symptoms.",
-                      "Consider repeat INR.", anticoagulants)
+                      "Consider repeat INR.", anticoagulants,
+                      code="INR_DRIFT_AMBER")
 
     # ---- mechanistic triads / class combinations ----
     # Baseline syndromes surface as baseline_visible cards: reviewed
@@ -1031,7 +1206,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
         # Gaps/unknown-severity/unknown inputs dominate status even when
         # cards fire; cards remain in grouped_cards and summary counts them.
         overall = "UNASSESSED_PRESENT"
-    elif grouped_cards or baseline_not_collapsed:
+    elif grouped_cards or baseline_not_collapsed or _stale_recheck:
         overall = "ACTION_REQUIRED"
     else:
         overall = "NO_NEW_ALERTS_ASSESSED"
@@ -1051,7 +1226,31 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
         f"{len(unknown_severity_pairs)} unknown-severity pair(s); "
         f"{len(unassessed_pairs)} pair coverage gap(s) UNASSESSED; "
         f"{sum(1 for u in unassessed if u['type'] == 'unknown_drug')} "
-        f"unassessed input(s); {labs_phrase}.")
+        f"unassessed input(s); {labs_phrase}."
+        # Freshness caveat always rides in the summary (P1-4): a stale
+        # or lab-less evaluation must never read as a clean clearance.
+        + (f" LAB_STALE_RECHECK: labs {lab_age_days} days old (>30)"
+           + (f" with {', '.join(_stale_affected)} in baseline - "
+              "baseline safety clearance suspended until fresh labs "
+              "are reviewed" if _stale_affected else "")
+           + (f"; addition(s) involving "
+              f"{', '.join(_stale_addition_affected)} assessed against "
+              "stale labs - recheck with fresh labs"
+              if _stale_addition_affected else "")
+           + "."
+           if _stale_recheck else "")
+        + (f" LAB_STALE_NO_AFFECTED_BASELINE_SALT: labs {lab_age_days} "
+           "days old (>30) - stale labs; no narrow-therapeutic-index / "
+           "renal-sensitive salt in baseline or additions, so no "
+           "clearance is suspended by this rule, but lab freshness is "
+           "NOT claimed; clinician to verify lab recency."
+           if lab_freshness["status"]
+           == "LAB_STALE_NO_AFFECTED_BASELINE_SALT" else "")
+        + (f" LAB_AGE_SUPPLIED_NO_LABS: lab age {lab_age_days} days "
+           "supplied but no lab values (eGFR, potassium, INR) supplied; "
+           "no freshness claim is made."
+           if lab_freshness["status"] == "LAB_AGE_SUPPLIED_NO_LABS"
+           else ""))
     # "0 new" prefix only with a real reviewed baseline (P1-3): an
     # empty/unreviewed baseline was never reviewed, so the claim must
     # not fire for additions-only or unreviewed evaluations.
@@ -1089,6 +1288,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
         "baseline_alerts_not_collapsed": baseline_not_collapsed,
         "duplication_alerts": duplication_alerts,
         "lab_alerts": lab_alerts,
+        "lab_freshness": lab_freshness,
         "unassessed": unassessed,
         "coverage": {
             "salts_resolved": len(salts),
@@ -1110,6 +1310,7 @@ def evaluate_regimen(baseline, additions=None, labs=None, baseline_reviewed=True
             "labs_supplied": labs, "notes": notes,
             "baseline_reviewed": baseline_reviewed,
             "labs_safe_for_collapse": labs_safe,
+            "lab_freshness": lab_freshness,
             "lab_gate_reasons": lab_gate_reasons,
             "missing_labs_for_collapse": missing_labs,
         },

@@ -1,329 +1,264 @@
-# Sameeksha — Longitudinal Adverse Drug Interaction Platform
+# Sameeksha
 
-_Renamed from LADIP (25 Dec 2026). Env vars now use the `SAMEEKSHA_*`
-prefix; legacy `LADIP_*` names are still honoured as a fallback, and
-demo logins accept both `@sameeksha.health` and `@ladip.health`._
+**Delta-first medication reconciliation for Indian hospitals.**
+
+> Medscape checks one prescription. Sameeksha catches what happens when
+> three Indian doctors don't talk.
+
+Sameeksha is a clinician/pharmacist decision-support backend that reconciles
+a patient's full medicine list — Indian brands, fixed-dose combinations
+(FDCs), over-the-counter strips and lab values — and alerts only on **what
+changed**: a new medicine, a duplicated salt, or drifting labs. Known,
+clinician-reviewed baseline alerts collapse quietly instead of re-alarming
+on every check, which is how alert fatigue is avoided.
 
 **Team Shouryanga — Manikanta Srigade & Manasa Patra**
-Avishkaar Season 4 Physical Finals build (local development branch; not deployed from this repo state).
+Avishkaar Season 4, Physical Track finals build. Synthetic demo data only;
+not deployed for clinical use.
 
-> **Medscape checks one prescription. Sameeksha catches what happens when 3 Indian doctors don't talk.**
+---
 
-Sameeksha is a delta-first medication-safety workbench for Indian discharge
-reconciliation: it unpacks Indian fixed-dose combination (FDC) strips into
-their salts, compares a new prescription against a clinician-reviewed
-baseline, wakes alerts up when labs drift (e.g. eGFR), and produces a
-draft reconciliation sheet for clinician sign-off.
+## Why it exists
 
-**Safety boundary:** clinician/pharmacist decision support only. Sameeksha never
-tells a patient to start or stop a medicine. Unknown drugs/combinations
-return **UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)**; absence
-of an alert is never presented as proof of safety.
+An elderly patient collects medicines from a cardiologist, a diabetologist,
+an orthopaedic surgeon and a pharmacy counter. Nobody checks the combined
+list. Indian brand names hide the salts inside — Telma-H is telmisartan +
+hydrochlorothiazide; Glycomet-GP 1 is glimepiride + metformin — so a checker
+that needs generic names typed in by hand fails at the counter. Discharge is
+the riskiest moment: hospital medicines, home medicines and OTC purchases
+collide, with no proof reconciliation ever happened.
 
-## Who it is for (hypothesis, to validate in pilots)
+Sameeksha's answer is **delta-first reconciliation**:
 
-- **Beachhead:** 50–300 bed Tier-2/3 Indian hospitals preparing for or
-  maintaining NABH medication-reconciliation documentation.
-- **Wedge:** discharge reconciliation workbench that supports documentation
-  for NABH 6th-edition MOM.4.e reconciliation, as a draft for clinician
-  sign-off (not a compliance guarantee).
-- **Pricing hypothesis:** ₹4,999/month (50–100 beds) to ₹12,999/month
-  (100–300 beds); EMR/pharmacy plugin API ₹249/doctor/month. These are
-  pilot hypotheses, not validated willingness-to-pay.
-- **Channel hypothesis:** independent NABH accreditation consultants
-  (20% recurring referral share — note this caps gross margin at 80%
-  before other costs) plus Pharm.D teaching-hospital pilots.
-  Year-1 arithmetic shown honestly: 15 hospitals × ₹4,999/month = ₹9.0L
-  annualised; any higher figure requires an explicit tier mix.
+1. Check the existing regimen; collapse known/stable alerts when labs are safe.
+2. When a new medicine is added, surface only what changed because of it,
+   grouped into clinical action cards — not a wall of pair alerts.
+3. Treat lab drift as a delta too: same medicines, kidney function drops,
+   new card.
 
-## How it works
+## Features
 
-```
-Indian strip / brand / salt input
-        |
-Layer 1  FDC decomposition + INN<->USAN + ATC class tags
-         (paracetamol<->acetaminophen, aspirin<->acetylsalicylic acid;
-          aceclofenac = NSAID, acenocoumarol = coumarin VKA;
-          hidden-salt duplication detection, e.g. cumulative paracetamol)
-        |
-Layer 2  Evidence, badged by source
-         - DDInter 2.0 indexed in local SQLite (primary severity source)
-         - openFDA FAERS disproportionality as secondary corroboration only
-           (PRR/ROR/chi-squared/Evans; reporting statistics, not risk)
-         - Mechanistic class-triad + lab rules (badged as rules)
-         - Explicit UNASSESSED state when coverage is absent
-        |
-Layer 3  Lab-gated delta engine
-         - Clinician-reviewed baseline pairs collapse only when labs are
-           safe, expandable and audit-logged, re-alerting on any change
-         - Major pairs and narrow-therapeutic-index/high-alert drugs
-           (e.g. acenocoumarol, methotrexate, digoxin, lithium) never collapse
-         - New drug or lab drift -> grouped clinician action cards:
-           mechanism/source, safer option or dose cap to consider, lab to consider
-```
+- **Deterministic interaction engine** — zero LLM in the clinical path.
+  Same input, same answer, every time. Indian brand → salt normalization
+  with FDC decomposition, hidden-salt duplication detection and strength
+  parsing (Zerodol-P and Zerodol-SP are different products).
+- **DDInter 2.0 knowledge base** — 234,981 unique interaction pairs across
+  1,971 drugs, severity-graded, indexed in local SQLite. A cited curated
+  overlay covers aceclofenac, which DDInter lacks. Unknown drugs or pairs
+  return **UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)**;
+  absence of an alert is never presented as proof of safety.
+- **Lab-aware rules** — eGFR, potassium and INR thresholds with lab-freshness
+  checks. Stale labs do not silently collapse alerts.
+- **Strip-scan OCR** — offline RapidOCR against a 246,068-product Indian
+  medicine lexicon. Lookalike brands force an on-screen confirm tap;
+  nothing is evaluated until confirmed. Topical products return
+  `TOPICAL_NOT_SYSTEMIC` instead of systemic alerts.
+- **Lab-slip OCR** — photograph a lab report to fill lab values, with the
+  same confirm-before-use honesty.
+- **Discharge-summary PDF drop** — extract the medicine list from a hospital
+  discharge PDF (BSD-licensed `pypdf`) and reconcile it, with decompression
+  caps, rate limits and synthetic-data warnings on the demo surface.
+- **NABH escalation draft** — generates a draft reconciliation/escalation
+  note for pharmacist or RMO sign-off, with patient identifiers screened out.
+  Draft only; a human signs. It supports documentation for NABH 6th-edition
+  MOM.4.e reconciliation — it is not a compliance guarantee.
+- **Patient voice assistant** — deterministic English/Telugu intent router
+  (Sarvam primary, Groq backup, browser fallback). Voice is a patient-side
+  feature, not part of the hospital product. Emergency, pregnancy, child
+  and stop/change-dose guards run before any evaluation.
+- **Evidence layer** — openFDA FAERS disproportionality as provenance-logged
+  secondary corroboration only. It supports; it never decides.
 
-Counts in the UI/demo are computed from loaded data at a stated threshold
-(intra-FDC intended pairs excluded, pair list expandable with provenance).
-No alert count is hard-coded. Copy rule: “0 new alerts — baseline reviewed
-(date/labs)”, never “lab-cleared”.
+## Architecture
 
-### Demo case (synthetic)
-
-Ramesh Rao, 68M, Ward 4B discharge. Baseline: Telma-H
-(telmisartan + hydrochlorothiazide), Glycomet-GP 1
-(glimepiride 1 mg + metformin 500 mg PR), Atorva 20 (atorvastatin),
-Ecosprin 75 (aspirin). Adding Zerodol-P (aceclofenac + paracetamol) or
-Combiflam (ibuprofen + paracetamol) surfaces grouped Triple-Whammy AKI and
-GI-bleed cards (2 grouped cards; raw pair alerts are more, grouped by
-syndrome). Measured on the built database (23 Dec 2026 audit): the baseline
-static checker returns **5 computed static alerts** — not 7; the count is
-engine-computed from loaded data, so quote the live output, and copy is
-"0 new alerts — baseline reviewed (date/labs)" for the delta view.
-After adding Zerodol-P the computed static count is **10 graded alerts**
-(quote "static 10 after Zerodol-P" only with that regimen named; see
-benchmark denominators below), grouped into the 2 major cards above.
-Demo labs must include **potassium 4.2 mmol/L** (with eGFR 62 and age 68):
-baseline collapse is lab-gated and does not happen on eGFR alone.
-Dragging eGFR from 62 to 26 mL/min/1.73m² with no new drug
-surfaces the metformin renal card (amber below 45, red below 30; the FDC
-also contains glimepiride, so replacement is a clinician decision).
-
-## Data provenance & licence (read before quoting numbers)
-
-- **DDInter 2.0** is licensed **CC BY-NC-SA 4.0**. Hackathon/research use
-  with attribution is the basis for this build; a commercial product needs
-  permission or a knowledge-base swap. **Measured loaded data (23 Dec 2026
-  audit, commit `d52fce6`): 507,655 source rows → 234,981 unique pairs**
-  (Major 39,082 / Moderate 143,748 / Minor 9,736 / Unknown 42,415;
-  1,971 distinct drugs; 14 ATC files incl. unlinked). Quote that measured
-  number, not a headline database size (never "302k indexed"). The health
-  endpoint re-reports the loaded count for whatever DB is present.
-- **Latency, measured separately (23 Dec 2026 re-audits, local, warm):**
-  single DDInter SQLite lookup mean ~0.11–0.36 ms across audits
-  (re-audit: mean 0.111 / median 0.106 / p95 0.142 ms, n=1,000) —
-  "<15 ms lookup" is earned. Full engine evaluation, warm: baseline
-  median 2.97 ms; Ramesh+Zerodol-P median ~5.1 ms (5.07 / mean 5.11 /
-  p95 5.62 ms, n=50) — "<15 ms engine (warm, local)" is earned. Cold /
-  first call (~31 ms) and benchmark p95 (load-dominated) are **not**
-  <15 ms; quote warm only, lookup vs engine separately, with environment.
-  Bulk rows carry severity, not mechanism/management text; mechanism and
-  action wording is Sameeksha's own badged overlay, pending clinician review.
-- **openFDA FAERS** is a spontaneous-reporting system with reporting bias.
-  Disproportionality statistics are a secondary corroboration signal with
-  counts and query timestamps shown; they do not predict individual risk.
-  Some Indian-market molecules (e.g. aceclofenac, acenocoumarol) are barely
-  represented in US FAERS, so class-level corroboration is badged as such.
-- **Legacy signal table:** the inherited `data/faers.db` /
-  `data/faers_real.db` files in the starting snapshot were byte-identical
-  16-row tables with zero case-level rows. They are quarantined legacy
-  material, not a real FAERS corpus, and v2 demo paths must not depend on
-  them. Any FAERS number shown must come from a provenance-logged rebuild.
-  **Git-history warning:** the invented `data/faers.db` was committed in
-  baseline `a5a02e0` and untracked at HEAD — pushing this branch as-is
-  publishes it in history. Before any push, Manikanta must decide:
-  squash/filter history to purge it, or accept and document the quarantine.
-  Do not rewrite history without that explicit decision. **Before any demo,
-  delete the local `data/faers.db` and `data/faers_real.db`** so legacy
-  routes return 503 UNASSESSED instead of badge-serving invented rows.
-- **Benchmark:** a 30-case pre-clinical reference benchmark (published +
-  adversarial Indian FDC/renal-drift + negative controls) is reported from
-  `benchmark_results.json` only, with failures shown. It is not clinical
-  validation. The runner (`scripts/benchmark_30_cases.py`) is built;
-  **no benchmark result exists yet** — results are pending Manasa's frozen,
-  hashed 30 cases and a real-engine run. Do not quote any benchmark number
-  until that file exists. **Name the denominator every time:** the 5-case
-  real-engine fixture burden (Sameeksha 4 vs static 11, never cite as a result),
-  the Ramesh baseline static count (5), and Ramesh+Zerodol-P static count
-  (10) are three different regimens — a burden sentence that does not name
-  its regimen is wrong.
-
-## Regulatory positioning (honest wording)
-
-- Intended as clinician-in-the-loop decision support; **intended/likely
-  CDSCO Class B SaMD, subject to classification, not yet licensed.**
-- Supports documentation for NABH 6th-edition MOM.4.e reconciliation as a
-  draft for clinician sign-off.
-- No patient-identifiable data is sent to external LLMs on v2 paths;
-  explanations are deterministic and offline.
-- Every alert surface carries the decision-support disclaimer and an
-  override/audit log expectation for production use.
-
-## Repository layout (Manikanta scope in this branch)
-
-```
-backend/main.py        FastAPI entrypoint (uvicorn backend.main:app)
-src/api.py             Legacy + v2 API routes
-src/ddinter/           DDInter SQLite store (234,981 unique pairs loaded; DB gitignored, rebuild below)
-src/engine/            Delta / lab-drift / triad engine
-src/normalization/     Offline legacy normalizer (exact match, UNMAPPED-safe)
-src/safety/            Legacy checker, quarantined semantics (never "safe")
-src/analysis/          Legacy signal matcher, timeline facts, Naranjo checklist
-src/explanations/      Deterministic mechanism overlay (no external LLM)
-scripts/               DDInter/openFDA ingestion + benchmark runner
-tests/                 Pytest suite
-web/  mobile/          Frontends (separate ownership; see execution contract)
-docs/avishkaar-v2/     Master plan, audits, execution contract
+```text
+  Strip photo / discharge PDF / lab slip / typed brand / voice
+                              |
+                              v
+  +---------------------------------------------------------------+
+  |  Input layer (confirm-before-evaluate)                        |
+  |  RapidOCR strip scan - pypdf discharge parse - lab-slip OCR   |
+  |  deterministic voice intents (en/te)                          |
+  +---------------------------------------------------------------+
+                              |
+                              v
+  +---------------------------------------------------------------+
+  |  Normalization                                                |
+  |  Indian brand -> salts, FDC decomposition, INN<->USAN,        |
+  |  ATC classes, hidden-salt duplication                         |
+  +---------------------------------------------------------------+
+                              |
+                              v
+  +---------------------------------------------------------------+
+  |  Delta engine (deterministic, no LLM)                         |
+  |  DDInter pairs - triad rules - lab-drift rules - grouping     |
+  |  baseline collapse gated on safe, fresh labs                  |
+  |  unknown -> UNASSESSED, never "safe"                          |
+  +---------------------------------------------------------------+
+                              |
+                              v
+        Grouped action cards + coverage honesty + draft note
+              for clinician/pharmacist sign-off
 ```
 
-Legacy quarantine notes: blind stable-duration suppression, composite
-0–100 priority scores, auto-inflated causality checklists, directive
-patient text and unknown-equals-safe semantics have been removed from the
-legacy Python modules. The Naranjo module is now an optional
-clinician-completed checklist (unknowns score 0, confirmation required).
-Timeline output is descriptive timing only, not a causality score.
+## Quickstart
 
-## Run locally
+Requires **Python 3.12** (RapidOCR needs `<3.13`). A fresh clone starts
+degraded until the two local databases are built; the first DDInter build
+needs network access.
 
-Fresh clone (the DDInter DB and CSVs are gitignored CC BY-NC-SA data, so a
-clone starts **degraded** until you build them — first build needs network):
+### Windows (PowerShell)
 
-```bash
-python3 -m venv .venv
-# requirements-dev.txt includes requirements.txt plus pytest/httpx —
-# required for the pytest step below (requirements.txt alone has no pytest).
-.venv/bin/pip install -r requirements-dev.txt
-# 1) Build DDInter DB — ONLINE first build, downloads ~29MB of ATC CSVs
-#    into data/ddinter_csv/ and writes data/ddinter.db (both gitignored).
-#    Expected: 507,655 rows -> 234,981 unique pairs. If your count differs,
-#    quote your measured count, not this one.
-.venv/bin/python scripts/build_ddinter_db.py
-#    Later rebuilds can reuse the CSV cache offline:
-#    .venv/bin/python scripts/build_ddinter_db.py --offline
-#    (--offline needs data/ddinter_csv/ present; a fresh clone has no cache,
-#     so the first build is online-only.)
-.venv/bin/python -m pytest -q
-.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000
-# health: http://127.0.0.1:8000/api/v1/health
-# demo:   POST http://127.0.0.1:8000/api/v1/demo/evaluate
-#         {"baseline":["Telma-H","Glycomet-GP 1","Atorva 20","Ecosprin 75"],
-#          "additions":["Zerodol-P"],"labs":{"egfr":62,"potassium":4.2,"age":68}}
-#         (potassium 4.2 is required for lab-gated baseline collapse)
-```
-
-**Windows demo laptop (phone on LAN):** use Python 3.12 (RapidOCR needs
-<3.13) and bind `0.0.0.0` so the phone can reach the backend — `127.0.0.1`
-above is laptop-only:
-
-```bat
+```powershell
+git clone https://github.com/builtbyMani/sameeksha.git
+cd sameeksha
+git checkout demo/peak-2026-12-25
 py -3.12 -m venv .venv312
-.venv312\Scripts\pip install -r requirements-dev.txt
-.venv312\Scripts\uvicorn backend.main:app --host 0.0.0.0 --port 8000
+.\.venv312\Scripts\python -m pip install -r requirements.txt
+.\.venv312\Scripts\python scripts\build_ddinter_db.py
+.\.venv312\Scripts\python scripts\build_ocr_lexicon.py
+$env:SARVAM_API_KEY="your_key_no_quotes"   # optional, voice only
+.\.venv312\Scripts\python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-**Degraded mode without the DB:** if `data/ddinter.db` is absent, health
-reports `degraded`, engine provenance honestly reports
-`ddinter_available: false`, and demo cards still fire from the mechanistic
-rules overlay — but DDInter pair severity/coverage is absent, so do not
-present degraded output as the full evidence stack. Build the DB before
-any judging/demo use and confirm health shows the loaded pair count.
-
-Dependency note: keep NumPy/pandas/pyarrow/SciPy versions mutually
-compatible (a NumPy 1.x + pyarrow-requiring-NumPy-2.x mix breaks the
-Streamlit tests at import). Last independently verified count: **375 tests passed** (334 engine/OCR + 41 voice, full suite re-run 23 Dec 2026 after voice final fix).
-
-Demo API contract (built, synthetic-only, no login, offline-capable once the DB is built):
-`POST /api/v1/demo/evaluate` with baseline/additions/labs, returning
-computed static vs delta alerts, grouped cards, duplication and lab
-alerts, UNASSESSED entries, provenance and disclaimer. `GET /health` and
-`GET /api/v1/health` report component readiness with measured counts.
-
-## Strip-scan OCR (demo path, offline)
-
-`POST /api/v1/demo/scan-strip` (multipart image + optional baseline/labs)
-reads a medicine strip/box photo with RapidOCR (ONNX, fully offline — no
-image or text leaves the machine), fuzzy-matches the raw text against a
-local Indian-medicines lexicon, and feeds confirmed salts into the same
-delta engine as `/demo/evaluate`. `GET /api/v1/demo/scan-health` reports
-OCR/lexicon readiness. Call `src.ocr.engine.prewarm()` at startup (or the
-API warmup) so the first scan is not the cold one.
-
-**Confidence tiers — never a silent wrong pick:**
-- **auto_accept** (high score, clear margin over lookalikes, salts
-  resolved): evaluated immediately.
-- **verify** (medium score, lookalike variants like Zerodol-P vs
-  Zerodol-SP / Telma vs Telma-H, or multiple medicines in one photo):
-  candidates returned, **no evaluation** until a human one-tap confirms
-  (`confirm_brand`). This confirm tap is the designed demo flow, not a
-  failure mode.
-- **unassessed** (no credible match): explicit UNASSESSED, never
-  "compatible"; fall back to typing the brand or tapping a strip chip.
-
-**Honest claim wording (audit-02, use this):** "Strip OCR matches
-against a local lexicon of 179,404 Indian brand-name variants (246,068
-marketed allopathy products, 1,716 salts) built from a public
-Indian-medicines dataset, plus a small cited overlay for common OTC
-brands the dataset misses (Digene, Eno, ORS, Moov, Saridon, Disprin).
-Matches below high confidence, or with lookalike variants, require
-one-tap confirmation; unknown strips return UNASSESSED. Composition is
-as listed in the source (max two salts per product in the source data) —
-verify against the strip." Banned phrasings: "most/all OTC medicines in
-India", "reads any strip", "253,973 OTC medicines", "complete
-composition", any real-world OCR accuracy % (synthetic ≠ foil).
-
-**Measured (23 Dec 2026, local):** synthetic benchmark
-(`scripts/ocr_benchmark.py`, 30 brands × 8 conditions = 240 PIL images:
-clean/foil/blur/glare/low-contrast/rot90/rot180/small) — core-brand
-recall **100% in every condition** after the rot180 strong-yield stop
-fix. This is a pipeline **upper bound on synthetic images, never a
-real-foil claim** (no crinkle/specular/curved blister/camera noise).
-Warm latency, clean upright single attempt: median ~1.75 s, p95 ~2.2 s
-(n=10, quiet VM); rotated180 recovery median ~7.3 s (fallback attempts
-trade latency for recovery). Prewarm (cold model load + first inference)
-~4.8 s once at startup.
-
-**Lexicon rebuild (fresh clone):** the raw CSV (~31 MB) and built DB
-(~174 MB) are gitignored and never redistributed from this repo.
+### macOS / Linux
 
 ```bash
-.venv/bin/python scripts/build_ocr_lexicon.py --download  # online first build
-.venv/bin/python scripts/build_ocr_lexicon.py             # offline from cached CSV
+git clone https://github.com/builtbyMani/sameeksha.git
+cd sameeksha
+git checkout demo/peak-2026-12-25
+python3.12 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+.venv/bin/python scripts/build_ddinter_db.py
+.venv/bin/python scripts/build_ocr_lexicon.py
+export SARVAM_API_KEY="your_key"           # optional, voice only
+.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
-**Licence caveat:** the source repo is MIT-licensed, but the underlying
-CSV mirrors a Kaggle compilation of apparent pharmacy-scrape origin — a
-downstream MIT stamp does not relicense scraped data. Local hackathon
-demo use with attribution only; do not redistribute the raw dataset or
-built DB, and a commercial product needs a properly licensed drug
-database. **Degraded mode:** without `data/ocr_lexicon.db`, matching
-falls back to the small demo seed only and provenance says
-`demo_seed_only` — demo brands still resolve, but do not present that as
-lexicon coverage; build the DB before judging/demo use.
+Start the server at least one minute before presenting so OCR pre-warm
+finishes. Verify:
 
-## Voice assistant (hybrid, deterministic core)
+```bash
+curl http://127.0.0.1:8000/api/v1/health
+curl http://127.0.0.1:8000/api/v1/demo/scan-health    # wait for "ready"
+curl http://127.0.0.1:8000/api/v1/demo/voice-health
+```
 
-Push-to-talk + 3 one-tap query chips (en-IN / te-IN). Speech I/O is
-decoupled from clinical reasoning: Sarvam AI (Saaras v4 STT ₹0.49/min,
-Bulbul v4 Flash TTS ₹2/1k chars, ₹100 free credits) only transcribes and
-speaks; a deterministic local intent router renders locked templates from
-the regimen, OCR state and engine cards — no generative LLM answers, no
-directive start/stop language, OCR `verify` tier blocks voice evaluation
-until on-screen confirm. Languages: en-IN + te-IN templates; hi-IN is
-accepted for STT/TTS but spoken templates remain English until Hindi
-templates are clinician-reviewed — Hindi answers are **not** claimed.
-Measured local path (23 Dec 2026, `scripts/voice_latency_benchmark.py`
-posts exact UI chip transcripts to the shipped `/voice-query` route):
-warm query median **2.7–7.1 ms** per chip (safety chip includes engine
-recompute), health ~2.7 ms, seeded TTS cache hit ~0.09 ms. Provider
-network latency is **not measured** (no key in audit env): Sarvam
-<150 ms STT first-token / <250 ms TTS first-audio are vendor claims.
-Template TTS is cached after first synthesis; do not claim pre-cached
-chip audio is instant until prewarm-of-answers is re-audited. Default
-TTS speaker `shubh_enhi_ads` is an English/Hindi persona — Telugu TTS
-quality with it is untested; verify or switch to a `*_te_*` persona.
-Fallbacks are free: chips skip STT, and browser Web Speech covers
-Sarvam timeout/offline — note Chrome `SpeechRecognition` is
-server-based (audio → Google), only local `speechSynthesis` voices are
-on-device. Without `SARVAM_API_KEY` the app runs on browser voice
-(recognition still cloud in Chrome). Alternatives
-researched (Groq Whisper free STT backup, Deepgram $200 credit, Bhashini,
-AI4Bharat/Piper offline) in `docs/avishkaar-v2/VOICE_ALTERNATIVES.md`.
-**PHI honesty:** spoken templates contain brand/salt names only, but cloud
-STT audio cannot be de-identified before transcription — never claim
-"zero PHI leaves the device" for mic mode (incl. Chrome recognition);
-chips + local browser TTS voices are the on-device path. Demo data is
-synthetic.
+For a phone on the same Wi-Fi, point the app at the laptop's LAN IP,
+e.g. `http://192.168.1.10:8000` — not `127.0.0.1`.
+
+## Configuration
+
+Copy `.env.example` to `.env`. Keys stay server-side only; never put them
+in a frontend bundle and never commit a real key.
+
+| Variable | Purpose |
+| --- | --- |
+| `SARVAM_API_KEY` | Optional. Sarvam speech-to-text / text-to-speech. |
+| `GROQ_API_KEY` | Optional. Groq Whisper speech-to-text backup. |
+| `SAMEEKSHA_CORS_ORIGINS` | Comma-separated CORS allowlist. |
+| `SAMEEKSHA_AUTH_SECRET` | Session signing secret. |
+| `SAMEEKSHA_DDINTER_DB` | Path to the built DDInter SQLite database. |
+| `SAMEEKSHA_OCR_WARMUP` | Pre-warm OCR models at startup. |
+| `SAMEEKSHA_ENABLE_LEGACY_DEMO_AUTH` | Keep `false` outside local demo. |
+
+The product was renamed from LADIP on 25 Dec 2026. `SAMEEKSHA_*` is the
+primary prefix; legacy `LADIP_*` names are still honoured as a fallback so
+existing demo setups keep working.
+
+Without speech keys the voice layer degrades honestly to browser speech;
+the clinical engine has no external dependency.
+
+## API
+
+Demo endpoints are zero-login and synthetic-data only. PHI-shaped fields
+are rejected, uploads are size/type capped and rate-limited, and nothing
+uploaded is persisted beyond the request.
+
+| Method | Endpoint | Purpose |
+| --- | --- | --- |
+| `GET` | `/api/v1/health` | Engine and database readiness |
+| `POST` | `/api/v1/demo/evaluate` | Delta reconciliation evaluation |
+| `GET` | `/api/v1/demo/scan-health` | OCR readiness |
+| `POST` | `/api/v1/demo/scan-strip` | Medicine strip OCR + confirm tiers |
+| `POST` | `/api/v1/demo/scan-lab-slip` | Lab report OCR |
+| `POST` | `/api/v1/demo/parse-discharge-pdf` | Discharge PDF medicine extraction |
+| `POST` | `/api/v1/demo/escalation-draft` | NABH draft note for sign-off |
+| `GET` | `/api/v1/demo/voice-health` | Speech provider status |
+| `POST` | `/api/v1/demo/voice-prewarm` | Pre-generate chip answer audio |
+| `POST` | `/api/v1/demo/voice-query` | Deterministic voice intent router |
+| `POST` | `/api/v1/demo/voice-stt` | Speech-to-text |
+| `POST` | `/api/v1/demo/voice-tts` | Text-to-speech |
+
+## Demo script (synthetic patient)
+
+Ramesh Rao, 68, baseline: **Telma-H + Glycomet-GP 1 + Atorva 20 +
+Ecosprin 75**, eGFR 62, potassium 4.2.
+
+1. **Baseline** — 5 static alerts computed, collapsed and quiet.
+   Correct wording: "0 new alerts — baseline reviewed", never "0 alerts"
+   or "lab-cleared".
+2. **Add Zerodol-P** (OTC painkiller) — 10 static alerts, **2 major grouped
+   cards**: Triple Whammy kidney injury and GI bleed. Unknown-severity
+   pairs are shown separately, not hidden.
+3. **Drop eGFR to 26**, no new drugs — 1 grouped major lab card
+   (3 lab alerts): metformin risk, glimepiride-withdrawal warning,
+   diuretic efficacy note.
+4. **Add an unknown drug** — `UNASSESSED`, clinical judgment required.
+   The system would rather say "could not check" than fake safety.
+
+## Tests
+
+```bash
+.venv/bin/pip install -r requirements-dev.txt
+.venv/bin/python -m pytest -q
+```
+
+**589 tests passed** on the demo branch (verified 25 Dec 2026), including
+golden demo cases, OCR confirm tiers, voice guards, PDF caps and PHI
+screening. There is no clinical benchmark result yet; a frozen 30-case
+reference benchmark is prepared but not yet run, and no accuracy figure
+should be quoted until it is.
+
+## Safety, honesty and regulatory status
+
+- **Decision support only.** Sameeksha never tells a patient to start or
+  stop a medicine. Every alert is for a clinician or pharmacist to verify.
+- **UNASSESSED means not in database** — not evidence of safety. Unknown
+  severity can never render as green.
+- **Synthetic demo data only** on the demo surface. Do not upload real
+  patient documents to a zero-login endpoint.
+- **DDInter is CC BY-NC-SA 4.0** — it cannot ship in a commercial product.
+  A production release requires a commercial licence or an owned knowledge
+  base. The OCR lexicon's upstream licence is likewise unverified; raw data
+  files are gitignored and rebuilt locally.
+- **CDSCO:** intended/likely Class B, subject to classification, **not yet
+  licensed**.
+- **NABH:** supports documentation for 6th-edition MOM.4.e reconciliation
+  as a draft for clinician sign-off. Not "NABH-compliant".
+- **Pricing** (₹4,999–₹12,999/month for 50–300 bed hospitals) is a pilot
+  hypothesis with zero paying hospitals to date, not validated
+  willingness-to-pay.
+
+## Repository structure
+
+```text
+backend/        FastAPI entrypoint (uvicorn backend.main:app)
+src/engine/     Delta, triad and lab-drift engine
+src/ddinter/    DDInter SQLite store and lookup
+src/normalization/  Brand -> salt, FDC decomposition
+src/ocr/        Strip scan, lab-slip OCR, discharge PDF parsing
+src/voice/      Deterministic intent router and speech providers
+src/api_v2.py   Demo evaluation API
+src/api_ocr.py  Scan endpoints
+src/api_voice.py  Voice endpoints
+scripts/        Database builders and benchmarks
+tests/          Pytest suite
+docs/           Design, audit and demo documentation
+web/ mobile/    Legacy surfaces, quarantined from the demo path
+```
 
 ## Licence
 
-Code: MIT (see `LICENSE`). Third-party data keeps its own licence —
-DDInter 2.0 CC BY-NC-SA 4.0 as above; openFDA data per FDA terms.
+MIT — see [LICENSE](LICENSE). Third-party data (DDInter, OCR lexicon,
+openFDA) remains under its own terms as noted above.

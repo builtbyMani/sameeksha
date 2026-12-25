@@ -18,7 +18,7 @@ from __future__ import annotations
 import importlib
 import json
 import logging
-import re
+import threading
 import time
 from pathlib import Path
 from typing import Any, Optional
@@ -26,7 +26,11 @@ from typing import Any, Optional
 from fastapi import APIRouter, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+from pydantic import (BaseModel, ConfigDict, Field, StrictInt,
+                      field_validator, model_validator)
+
+from src.escalation import contains_directive, contains_identifier
+from src.rate_limit import rate_limited
 
 try:  # config additions are in src/config.py (owned by this builder)
     from src.config import DDINTER_DB_PATH, ENGINE_VERSION
@@ -60,10 +64,12 @@ MAX_BASE64_BODY_BYTES = 8_000_000   # ~5 MB decoded image, base64-inflated
 MAX_DEFAULT_BODY_BYTES = 1_000_000
 
 _BODY_CAPS = (
-    (("/api/v1/demo/evaluate", "/api/demo/evaluate"), MAX_DEMO_BODY_BYTES),
+    (("/api/v1/demo/evaluate", "/api/demo/evaluate",
+      "/api/v1/demo/escalation-draft"), MAX_DEMO_BODY_BYTES),
     (("/api/v1/auth/login", "/api/auth/login"), MAX_LOGIN_BODY_BYTES),
     (("/api/v1/simulate", "/api/simulate"), MAX_SIMULATE_BODY_BYTES),
-    (("/api/v1/demo/scan-strip",), MAX_SCAN_BODY_BYTES),
+    (("/api/v1/demo/scan-strip", "/api/v1/demo/scan-lab-slip",
+      "/api/v1/demo/parse-discharge-pdf"), MAX_SCAN_BODY_BYTES),
     (("/api/v1/demo/voice-stt",), 2 * 1024 * 1024 + 262_144),
     (("/api/v1/demo/voice-query", "/api/v1/demo/voice-tts"), MAX_DEMO_BODY_BYTES),
     (("/extract-timeline", "/scan-report"), MAX_UPLOAD_BODY_BYTES),
@@ -179,6 +185,10 @@ class Labs(BaseModel):
     inr: Optional[float] = Field(default=None, ge=0, le=20)
     potassium: Optional[float] = Field(default=None, ge=0, le=10)
     age: Optional[float] = Field(default=None, ge=0, le=120)
+    # StrictInt (peak audit fix P1-5): plain Optional[int] coerced
+    # true->1 (read as LAB_FRESH!), "45"->45 and 45.0->45. Lab age
+    # must arrive as a JSON integer; bool/string/float are 422.
+    lab_age_days: Optional[StrictInt] = Field(default=None, ge=0, le=3650)
 
     @model_validator(mode="before")
     @classmethod
@@ -447,6 +457,34 @@ def _card(card_id: str, title: str, severity: str, mechanism: str,
     }
 
 
+def _fallback_lab_freshness(labs: dict[str, Any]) -> dict[str, Any]:
+    """Honest lab_freshness for the degraded fallback (peak audit fix
+    P1-2): the key is ALWAYS present so consumers never silently skip
+    freshness. The fallback does not resolve salts reliably enough to
+    judge stale-sensitive membership from input strings, so when a
+    lab age was supplied it says freshness was NOT assessed rather
+    than guessing fresh/stale."""
+    lab_age_days = labs.get("lab_age_days")
+    if lab_age_days is None:
+        return {
+            "status": "LAB_AGE_NOT_SUPPLIED", "lab_age_days": None,
+            "threshold_days": 30, "affected_salts": [],
+            "affected_baseline_salts": [], "affected_addition_salts": [],
+            "message": ("Lab age not supplied; freshness not assessed "
+                        "and no freshness clearance is claimed."),
+            "provenance": "fallback_lab_freshness_not_assessed",
+        }
+    return {
+        "status": "LAB_FRESHNESS_NOT_ASSESSED_FALLBACK",
+        "lab_age_days": lab_age_days,
+        "threshold_days": 30, "affected_salts": [],
+        "affected_baseline_salts": [], "affected_addition_salts": [],
+        "message": ("Lab freshness not assessed in degraded fallback; "
+                    "clinician to verify lab recency."),
+        "provenance": "fallback_lab_freshness_not_assessed",
+    }
+
+
 def _fallback_evaluate(baseline: list[str], additions: list[str],
                        labs: dict[str, Any], baseline_reviewed: bool,
                        reason: str) -> dict[str, Any]:
@@ -561,6 +599,7 @@ def _fallback_evaluate(baseline: list[str], additions: list[str],
         "collapsed_baseline": [],
         "duplication_alerts": duplication,
         "lab_alerts": lab_alerts,
+        "lab_freshness": _fallback_lab_freshness(labs),
         "unassessed": unassessed,
         "disclaimer": DISCLAIMER,
         "provenance": {
@@ -721,6 +760,7 @@ def demo_evaluate(req: DemoEvaluateRequest) -> dict[str, Any]:
     labs = {
         "egfr": req.labs.egfr, "inr": req.labs.inr,
         "potassium": req.labs.potassium, "age": req.labs.age,
+        "lab_age_days": req.labs.lab_age_days,
     }
 
     result: Optional[dict[str, Any]] = None
@@ -746,6 +786,10 @@ def demo_evaluate(req: DemoEvaluateRequest) -> dict[str, Any]:
     for key in ("grouped_cards", "collapsed_baseline", "duplication_alerts",
                 "lab_alerts", "unassessed"):
         result.setdefault(key, [])
+    # lab_freshness key always present, every path (P1-2): engine
+    # supplies it; fallback supplies the not-assessed form; this
+    # setdefault covers any path that somehow lacks it.
+    result.setdefault("lab_freshness", _fallback_lab_freshness(labs))
     result.setdefault("provenance", {})
     if isinstance(result["provenance"], dict):
         result["provenance"].setdefault("external_calls", "none")
@@ -826,6 +870,140 @@ def demo_evaluate(req: DemoEvaluateRequest) -> dict[str, Any]:
         result["status"] = "NO_NEW_ALERTS_ASSESSED"
     result["evaluated_in_ms"] = round((time.perf_counter() - started) * 1000, 2)
     return result
+
+
+# --------------------------------------------------------------------------
+# Escalation draft endpoint (WP4): ward-hierarchy sign-off note.
+# Blueprint allowed this endpoint OR an include_signoff_draft flag on
+# /evaluate; endpoint only, so the evaluate contract is untouched.
+# --------------------------------------------------------------------------
+_SCANNED_TIERS = {
+    "auto_accept", "verify", "unassessed",
+    "TOPICAL_NOT_SYSTEMIC", "UNASSESSED",
+}
+
+
+class ScannedCandidate(BaseModel):
+    """One pharmacist-scanned outside strip. Extra fields (patient
+    identifiers included) are rejected, exactly like /evaluate."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    brand: str = Field(min_length=1, max_length=80)
+    tier: str = Field(min_length=1, max_length=32)
+
+    @field_validator("brand")
+    @classmethod
+    def _clean_brand(cls, value: str) -> str:
+        brand = " ".join(value.strip().split())
+        if not brand:
+            raise ValueError("brand must not be empty")
+        # Audit P0-2 (escalation endpoint only), extended audit #2,
+        # pre-merge audit P1-3: a scanned brand is echoed into the
+        # sign-off draft, so identifiers (labelled name, DOB, PAN,
+        # Aadhaar, phone-like digit runs, email tokens, labelled
+        # hospital IDs) and directive phrases (including
+        # halt/cease/avoid and spaced-letter forms) are rejected,
+        # never recorded. Single source of truth:
+        # src/escalation.py contains_identifier/contains_directive,
+        # shared with the draft redactor. Word boundaries keep
+        # legitimate brands ("Stopain", "Starten", "Pan 40") valid.
+        # The error message never echoes the submitted value.
+        if contains_identifier(brand):
+            raise ValueError(
+                "brand must be a medicine name only; identifiers "
+                "must not be entered")
+        if contains_directive(brand):
+            raise ValueError(
+                "brand must be a medicine name only; directives "
+                "must not be entered")
+        return brand
+
+    @field_validator("tier")
+    @classmethod
+    def _known_tier(cls, value: str) -> str:
+        tier = value.strip()
+        if tier not in _SCANNED_TIERS:
+            raise ValueError("unknown scanned-candidate tier")
+        return tier
+
+
+class EscalationDraftRequest(DemoEvaluateRequest):
+    """Same synthetic regimen contract as /evaluate (extra=forbid PHI
+    rejection inherited) plus the optional scanned-strip intake record.
+    Scanned candidates are recorded in the draft, not re-evaluated;
+    confirmed additions belong in ``additions``.
+
+    Pre-merge audit P1-3: free-text baseline/additions/drugs are
+    echoed into the printable draft, so they get exactly the
+    scanned-brand identifier/directive screening (422, never echoed)
+    instead of the length-only check /evaluate uses. The draft
+    redactor in src/escalation.py is the second layer for direct
+    library use."""
+
+    scanned_candidates: Optional[list[ScannedCandidate]] = Field(
+        default=None, max_length=20)
+
+    @field_validator("baseline", "additions", "drugs")
+    @classmethod
+    def _screen_free_text(cls, values: list[str]) -> list[str]:
+        for value in values:
+            if contains_identifier(value):
+                raise ValueError(
+                    "medicine names only; identifiers must not be "
+                    "entered")
+            if contains_directive(value):
+                raise ValueError(
+                    "medicine names only; directives must not be "
+                    "entered")
+        return values
+
+
+# Concurrency cap (pre-merge audit P1-2): evaluation + draft render
+# is cheap, but the endpoint is unauthenticated; excess concurrent
+# work is rejected immediately rather than queued in the threadpool.
+_escalation_semaphore = threading.BoundedSemaphore(4)
+
+
+@router.post("/api/v1/demo/escalation-draft")
+def demo_escalation_draft(req: EscalationDraftRequest, request: Request):
+    from src.escalation import build_escalation_draft
+
+    if rate_limited(request, "escalation-draft"):
+        return JSONResponse(status_code=429, content={
+            "status": "RATE_LIMITED",
+            "detail": "too many escalation-draft requests from this "
+                      "address; retry after a minute",
+            "disclaimer": DISCLAIMER,
+            "synthetic_only": True,
+        })
+    if not _escalation_semaphore.acquire(blocking=False):
+        return JSONResponse(status_code=503, content={
+            "status": "SERVER_BUSY",
+            "detail": "escalation-draft is at its concurrency cap; "
+                      "retry shortly",
+            "disclaimer": DISCLAIMER,
+            "synthetic_only": True,
+        })
+    try:
+        evaluation = demo_evaluate(DemoEvaluateRequest(
+            case_id=req.case_id, baseline=req.baseline,
+            additions=req.additions, drugs=req.drugs, labs=req.labs,
+            baseline_reviewed=req.baseline_reviewed))
+        draft = build_escalation_draft(
+            evaluation,
+            baseline=list(req.baseline) + list(req.drugs),
+            additions=list(req.additions),
+            scanned=([c.model_dump() for c in req.scanned_candidates]
+                     if req.scanned_candidates is not None else None))
+    finally:
+        _escalation_semaphore.release()
+    return {
+        "draft": draft,
+        "evaluation_status": evaluation.get("status"),
+        "disclaimer": draft["disclaimer"],
+        "synthetic_only": True,
+    }
 
 
 # Strip-scan OCR endpoints (src/api_ocr.py): POST /api/v1/demo/scan-strip,

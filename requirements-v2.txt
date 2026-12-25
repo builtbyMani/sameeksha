@@ -1,20 +1,37 @@
-# LADIP Avishkaar v2 slim runtime dependencies (engine + RapidOCR + voice).
-# Requires Python 3.11 or 3.12 (rapidocr-onnxruntime <1.5 does not support 3.13+).
-# Deliberately excludes legacy UI/PDF/LLM packages (streamlit, plotly, pymupdf,
-# pytesseract, google-generativeai, pandas, scipy, statsmodels).
+# Sameeksha v2 demo runtime — slim install for the zero-login demo
+# surface (src/api_v2.py + src/api_ocr.py + src/api_voice.py +
+# src/engine + src/ocr + src/escalation), e.g. the Windows demo
+# laptop .venv312. The legacy Streamlit/report-parser surface and
+# its AGPL pymupdf dependency are deliberately NOT here; use
+# requirements.txt for the full legacy app, requirements-dev.txt
+# for tests.
+# Verify after any change: clean venv install + `pip check` + pytest.
 fastapi>=0.110,<1.0
-uvicorn[standard]>=0.28,<1.0
+uvicorn>=0.28,<1.0
 pydantic>=2.5,<3.0
 python-multipart>=0.0.9,<1.0
 python-dotenv>=1.0,<2.0
 requests>=2.31,<3.0
+# httpx is a RUNTIME dependency: src/voice/providers.py imports it for
+# Sarvam/Groq speech calls (omitting it 404s every /demo/voice-* route).
 httpx>=0.27,<1.0
-# Strip-scan OCR (v2 demo path): fully offline.
-# Note: rapidocr-onnxruntime 1.4.x pulls opencv-python transitively, so Linux
-# Docker images also install libgl1 + libglib2.0-0 (see Dockerfile).
+# Discharge-summary PDF drop (WP3): pypdf is BSD-licensed pure Python.
+# Do NOT use pymupdf for this runtime path — it is AGPL.
+# src/ocr/pdf_parser.py imports pypdf lazily; without it the endpoint
+# returns 503, app still boots. Tested at 6.21.4; the decompression
+# caps use the apply_configuration limits added in the 6.21 line.
+# Keep this pin identical in requirements.txt. (Pre-merge audit P0:
+# this file previously omitted pypdf, so the slim Windows install
+# 503'd the discharge-PDF endpoint on the demo laptop.)
+pypdf>=6.21,<7.0
+# Strip-scan / lab-slip OCR (v2 demo path): fully offline. Tested
+# 23 Dec 2026 with rapidocr-onnxruntime 1.4.4 / onnxruntime 1.32 /
+# rapidfuzz 4.0.1 / opencv 5.1. Headless OpenCV avoids GUI system
+# libraries — do NOT also install opencv-python (GUI): same cv2
+# namespace, cannot co-install cleanly.
 rapidocr-onnxruntime>=1.4,<1.5
 onnxruntime>=1.17,<2.0
 rapidfuzz>=4.0,<5.0
 opencv-python-headless>=4.8,<6.0
-Pillow>=10.0,<13.0
 numpy>=1.26,<3.0
+Pillow>=10.0,<13.0
