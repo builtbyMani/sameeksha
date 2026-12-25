@@ -1,17 +1,21 @@
-# LADIP — Longitudinal Adverse Drug Interaction Platform
+# Sameeksha — Longitudinal Adverse Drug Interaction Platform
+
+_Renamed from LADIP (25 Dec 2026). Env vars now use the `SAMEEKSHA_*`
+prefix; legacy `LADIP_*` names are still honoured as a fallback, and
+demo logins accept both `@sameeksha.health` and `@ladip.health`._
 
 **Team Shouryanga — Manikanta Srigade & Manasa Patra**
 Avishkaar Season 4 Physical Finals build (local development branch; not deployed from this repo state).
 
-> **Medscape checks one prescription. LADIP catches what happens when 3 Indian doctors don't talk.**
+> **Medscape checks one prescription. Sameeksha catches what happens when 3 Indian doctors don't talk.**
 
-LADIP is a delta-first medication-safety workbench for Indian discharge
+Sameeksha is a delta-first medication-safety workbench for Indian discharge
 reconciliation: it unpacks Indian fixed-dose combination (FDC) strips into
 their salts, compares a new prescription against a clinician-reviewed
 baseline, wakes alerts up when labs drift (e.g. eGFR), and produces a
 draft reconciliation sheet for clinician sign-off.
 
-**Safety boundary:** clinician/pharmacist decision support only. LADIP never
+**Safety boundary:** clinician/pharmacist decision support only. Sameeksha never
 tells a patient to start or stop a medicine. Unknown drugs/combinations
 return **UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)**; absence
 of an alert is never presented as proof of safety.
@@ -103,7 +107,7 @@ also contains glimepiride, so replacement is a clinician decision).
   first call (~31 ms) and benchmark p95 (load-dominated) are **not**
   <15 ms; quote warm only, lookup vs engine separately, with environment.
   Bulk rows carry severity, not mechanism/management text; mechanism and
-  action wording is LADIP's own badged overlay, pending clinician review.
+  action wording is Sameeksha's own badged overlay, pending clinician review.
 - **openFDA FAERS** is a spontaneous-reporting system with reporting bias.
   Disproportionality statistics are a secondary corroboration signal with
   counts and query timestamps shown; they do not predict individual risk.
@@ -128,7 +132,7 @@ also contains glimepiride, so replacement is a clinician decision).
   **no benchmark result exists yet** — results are pending Manasa's frozen,
   hashed 30 cases and a real-engine run. Do not quote any benchmark number
   until that file exists. **Name the denominator every time:** the 5-case
-  real-engine fixture burden (LADIP 4 vs static 11, never cite as a result),
+  real-engine fixture burden (Sameeksha 4 vs static 11, never cite as a result),
   the Ramesh baseline static count (5), and Ramesh+Zerodol-P static count
   (10) are three different regimens — a burden sentence that does not name
   its regimen is wrong.
@@ -194,6 +198,16 @@ python3 -m venv .venv
 #         {"baseline":["Telma-H","Glycomet-GP 1","Atorva 20","Ecosprin 75"],
 #          "additions":["Zerodol-P"],"labs":{"egfr":62,"potassium":4.2,"age":68}}
 #         (potassium 4.2 is required for lab-gated baseline collapse)
+```
+
+**Windows demo laptop (phone on LAN):** use Python 3.12 (RapidOCR needs
+<3.13) and bind `0.0.0.0` so the phone can reach the backend — `127.0.0.1`
+above is laptop-only:
+
+```bat
+py -3.12 -m venv .venv312
+.venv312\Scripts\pip install -r requirements-dev.txt
+.venv312\Scripts\uvicorn backend.main:app --host 0.0.0.0 --port 8000
 ```
 
 **Degraded mode without the DB:** if `data/ddinter.db` is absent, health

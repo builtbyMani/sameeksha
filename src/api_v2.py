@@ -1,4 +1,4 @@
-"""LADIP Avishkaar v2 demo API (Manikanta scope).
+"""Sameeksha Avishkaar v2 demo API (Manikanta scope).
 
 Public, synthetic-only, zero-login, offline-capable evaluation endpoint plus
 honest health reporting.
@@ -43,7 +43,8 @@ DISCLAIMER = (
 UNASSESSED_BANNER = "UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)"
 FALLBACK_VERSION = "fallback-rules-1"
 
-router = APIRouter(tags=["ladip-v2-demo"])
+router = APIRouter(tags=["sameeksha-v2-demo"])
+logger = logging.getLogger(__name__)
 
 # Body-size caps (reaudit-02 P1-3). Enforced in ASGI middleware BEFORE
 # FastAPI/pydantic parse anything: declared content-length is checked
@@ -341,7 +342,7 @@ def health_v2() -> dict[str, Any]:
         # degraded, not healthy (audit-02 P1-7).
         "status": "healthy" if ready else "degraded",
         "readiness": "ready" if ready else "degraded",
-        "service": "LADIP Pharmacovigilance API",
+        "service": "Sameeksha Pharmacovigilance API",
         "engine_version": engine["version"] or ENGINE_VERSION,
         "components": {
             "engine": engine,
@@ -842,10 +843,12 @@ try:
         # Preload OCR models + matcher index + cached lexicon stats in a
         # background thread so the first judge scan is warm and
         # scan-health can honestly report warming/ready/degraded.
-        # LADIP_OCR_WARMUP=0 disables (tests).
+        # SAMEEKSHA_OCR_WARMUP=0 disables (tests).
         _ocr_warmup()
 except Exception:  # pragma: no cover - OCR surface is optional at import
-    pass
+    # Never swallow this silently: a missing dependency otherwise looks
+    # like mysterious 404s in the hall instead of a startup error.
+    logger.exception("OCR router failed to mount; /demo/scan-* unavailable")
 
 # Hybrid voice endpoints (src/api_voice.py). Defensive mount like OCR.
 try:
@@ -853,5 +856,4 @@ try:
 
     router.include_router(_voice_router)
 except Exception:  # pragma: no cover - voice surface optional at import
-    logging.getLogger(__name__).exception(
-        "Failed to mount api_voice router; voice endpoints unavailable")
+    logger.exception("Voice router failed to mount; /demo/voice-* unavailable")

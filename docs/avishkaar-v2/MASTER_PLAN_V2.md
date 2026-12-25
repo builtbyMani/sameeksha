@@ -1,4 +1,4 @@
-# LADIP — Avishkaar Season 4 Winning Master Plan (v2.0 — Audited)
+# Sameeksha — Avishkaar Season 4 Winning Master Plan (v2.0 — Audited)
 
 > **⚠️ SUPERSEDED WHERE `EXECUTION.md` CONFLICTS — read `EXECUTION.md` first.**
 > This plan is kept for provenance. Its pre-audit claims are **not** quotable:
@@ -14,7 +14,7 @@
 > Measured numbers: `README.md` + `docs/avishkaar-v2/GO_NO_GO.md`.
 **Team:** Team Shouryanga (`Manikanta Srigade` & `Manasa`)  
 **Event:** Avishkaar Season 4 Physical Finals · AITAM Tekkali · 24 Dec (9:30 AM) – 26 Dec (3:00 PM), 2026  
-**Objective:** Take LADIP from **66/100 → 88–92/100** (Top-10 CEO Pitch → Podium / 1st Place)
+**Objective:** Take Sameeksha from **66/100 → 88–92/100** (Top-10 CEO Pitch → Podium / 1st Place)
 
 ---
 
@@ -22,8 +22,8 @@
 
 Say the exact same four sentences to every mentor, judge, and CEO:
 
-* **Product Name:** **LADIP** — *Longitudinal Adverse Drug Interaction Platform* (remove "Localized" everywhere).
-* **12-Word Hook:** *"Medscape checks one prescription. LADIP catches what happens when 3 Indian doctors don't talk."*
+* **Product Name:** **Sameeksha** (renamed from LADIP, 25 Dec 2026) — *Longitudinal Adverse Drug Interaction Platform* (remove "Localized" everywhere).
+* **12-Word Hook:** *"Medscape checks one prescription. Sameeksha catches what happens when 3 Indian doctors don't talk."*
 * **Core Buyer & Wedge:** **50–300 bed Tier-2/3 Indian hospitals** paying **₹4,999–₹12,999/month** for a NABH 6th Edition discharge reconciliation workbench (replacing ₹16–20L/year of manual Pharm.D audit labor) + a locked **Post-Discharge Care Link** for the patient's family.
 * **Non-Negotiable Safety Boundary:** Clinician/pharmacist decision support (**CDSCO Class B SaMD**). The patient Care Link **never** tells a patient to stop a drug or start treatment—it only flags outside strips/OTC meds and prompts them to contact their doctor/pharmacist.
 
@@ -33,7 +33,7 @@ Say the exact same four sentences to every mentor, judge, and CEO:
 
 | # | Red-Team Agent | Fatal Flaw Caught | Locked Fix in Plan v2.0 |
 | :---: | :--- | :--- | :--- |
-| **1** | **Rules & Registration** | Potential theme mismatch (Avishkaar synthesis lists Tourism & Travel for Hidden Gem vs LADIP MedTech). | **P0-0 (Verify Immediately):** Confirm LADIP's exact registered Theme, Team Name (`Team Shouryanga`), and 2-member roster in Finals Portal/WhatsApp before check-in. |
+| **1** | **Rules & Registration** | Potential theme mismatch (Avishkaar synthesis lists Tourism & Travel for Hidden Gem vs Sameeksha MedTech). | **P0-0 (Verify Immediately):** Confirm Sameeksha's exact registered Theme, Team Name (`Team Shouryanga`), and 2-member roster in Finals Portal/WhatsApp before check-in. |
 | **2** | **Pharmacology & Data** | **US-FAERS Non-US Molecule Bug:** Aceclofenac (*Zerodol-P*) and Acenocoumarol (*Acitrom*) are not FDA-approved in the US, so exact openFDA queries can return `0` live. | Build an **INN $\leftrightarrow$ USAN + ATC Class Normalizer** (`Paracetamol` $\leftrightarrow$ `Acetaminophen`; `Aceclofenac` $\rightarrow$ `ATC M01AB / NSAID`; `Acenocoumarol` $\rightarrow$ `ATC B01AA / Coumarin VKA`). Pair exact **DDInter 2.0** + **openFDA class-level corroboration**, and pitch the US-FAERS gap as your India USP. |
 | **3** | **Clinical Cardiology** | Putting *Acitrom + Ecosprin-AV* in a green "Lab-Cleared Baseline" invites clinical attack for silencing a high-bleed pair. | Switch Ramesh Rao's baseline to a textbook 4-brand Indian chronic regimen: **`Telma-H` + `Glycomet-GP 1` + `Atorva 20` + `Ecosprin 75`**. Static checkers fire 7 real low/moderate noise alerts; zero high-risk pairs are suppressed. |
 | **4** | **CEO Panel & Sponsors** | Sponsors are mostly business/IT/industrial CEOs (Bombay Dyeing, Zenpaq, CCC, Instacks, Rsequence, etc.), not pharmacologists. | **Two-Register Pitch Rule:** Minutes 0–3 are pure human + business English (zero stats/medical acronyms). Technical, clinical, and regulatory depth live on **Slide 6 & Q&A**. |
@@ -51,7 +51,7 @@ Say the exact same four sentences to every mentor, judge, and CEO:
 | DELETE IMMEDIATELY (Fatal Traps) | SHIP INSTEAD (Winning Standard) |
 | :--- | :--- |
 | Hand-typed 16-row `data/faers.db` & circular "PROOF IT WORKS" slide | **3-Tier Evidence Stack:** Indexed **DDInter 2.0** (~302k curated DDIs) + real **`faers_real.db`** (openFDA provenance) + explicit **`NOT_ASSESSED`** state |
-| Broken `85.7% / 92.3%`, `98.5/100` priority score, `"VALIDATED"` = PyTest | **Reproducible 30-Case Pre-Clinical Reference Benchmark** (Static alerts vs LADIP Delta alerts, 0 missed Major DDIs, 10/10 negative controls clean) |
+| Broken `85.7% / 92.3%`, `98.5/100` priority score, `"VALIDATED"` = PyTest | **Reproducible 30-Case Pre-Clinical Reference Benchmark** (Static alerts vs Sameeksha Delta alerts, 0 missed Major DDIs, 10/10 negative controls clean) |
 | Silent zero / `LOW_RISK_COMPATIBLE` for unknown combos | Explicit **`UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)`** banner whenever a salt or combo is unmapped |
 | Uncalibrated synergy ratio, invented `DTAS`, auto-inflated `Naranjo = Probable` | Verified **PRR/ROR/$\chi^2$-Yates** + pre-cached **WHO Norén $\Omega$-shrinkage** ($\Omega_{025} > 0$) + Mechanistic Triad rules; Naranjo only as optional PvPI checklist |
 | Blind `"auto-suppress after 6 stable months"` | **Lab-Gated Attenuation:** Collapse stable low/mod baseline only when labs (`eGFR`, `INR`, `K+`) are safe; **never** auto-silence NTI/cumulative drugs (*Acitrom, MTX, Digoxin, Lithium*) |
@@ -71,7 +71,7 @@ Say the exact same four sentences to every mentor, judge, and CEO:
 3. **`Atorva 20`** $\rightarrow$ `Atorvastatin 20mg`
 4. **`Ecosprin 75`** $\rightarrow$ `Aspirin 75mg`
 
-*4 Indian brands = 6 active salts ($\binom{6}{2} = 15$ possible pairs). Static pairwise checker fires **7 low/moderate noise alerts** $\rightarrow$ LADIP displays: **`Static Checker: 7 Alerts` vs `LADIP Delta-First: 0 New Alerts (Lab-Cleared Baseline — Audit Logged)`**.*
+*4 Indian brands = 6 active salts ($\binom{6}{2} = 15$ possible pairs). Static pairwise checker fires **7 low/moderate noise alerts** $\rightarrow$ Sameeksha displays: **`Static Checker: 7 Alerts` vs `Sameeksha Delta-First: 0 New Alerts (Lab-Cleared Baseline — Audit Logged)`**.*
 
 ### 60-Second Stage Choreography
 1. **0:00–0:10 — Baseline Comparison:** Open Ramesh Rao directly (zero login). Point to `7 Static Alerts` collapsed to `0 New Alerts`.
@@ -126,9 +126,9 @@ Say the exact same four sentences to every mentor, judge, and CEO:
 
 | Slide | Headline & Core Visual | Owner | Time |
 | :---: | :--- | :---: | :---: |
-| **1** | **LADIP — Delta-First Medication Safety Firewall** · 12-word hook · **Big QR (`ladip.vercel.app`)** · Team Shouryanga | Manasa | 0:20 |
+| **1** | **Sameeksha — Delta-First Medication Safety Firewall** · 12-word hook · **Big QR (`ladip.vercel.app`)** · Team Shouryanga | Manasa | 0:20 |
 | **2** | **Why Indian Patients Fall Through the Cracks** · Cross-doctor fragmentation + hidden FDCs + ~60% AYUSH/OTC (~19% disclosed) + **~90% clinician alert override rate** (cited in footer) | Manasa | 0:35 |
-| **3** | **Why Free Checkers & Single-Clinic EMRs Miss This** · Clean matrix: Medscape / DDInter 2.0 vs Eka Care vs **LADIP** | Manasa | 0:25 |
+| **3** | **Why Free Checkers & Single-Clinic EMRs Miss This** · Clean matrix: Medscape / DDInter 2.0 vs Eka Care vs **Sameeksha** | Manasa | 0:25 |
 | **4** | **The 3-Layer Mechanism (Zero Jargon)** · `Telma-H` + `Zerodol-P` $\rightarrow$ Delta + Lab-Drift Filter $\rightarrow$ Action Card + NABH PDF + Locked Care Link | Manikanta | 0:25 |
 | **5** | **LIVE DEMO (Switch Straight to App)** · Big QR · Hand strips $\rightarrow$ **Zerodol-P + eGFR `62`$\rightarrow$`26` + NABH PDF + Live Open Sandbox** | Manikanta | 1:20 |
 | **6** | **Honest Evidence, Speed & Safety Architecture** · DDInter 2.0 (302k) + real openFDA PRR/ROR/$\Omega$ + INN $\leftrightarrow$ USAN Indian FDC bridge + `NOT_ASSESSED` fail-safe + <15ms SQLite + zero-PHI DPDP | Manikanta | 0:30 |
@@ -154,7 +154,7 @@ Say the exact same four sentences to every mentor, judge, and CEO:
 
 | Judge Attack | 15-Second Counter-Strike |
 | :--- | :--- |
-| **"Eka Care already has 33k clinics & DDI alerts."** | *"Eka only sees prescriptions inside Eka EMR and fires static alerts. Indian elderly patients visit 3 clinics on paper slips + buy OTC FDCs. LADIP is EMR-agnostic, unpacks outside strips, and runs lab-gated delta triage. Eka is a Phase-2 API customer."* |
+| **"Eka Care already has 33k clinics & DDI alerts."** | *"Eka only sees prescriptions inside Eka EMR and fires static alerts. Indian elderly patients visit 3 clinics on paper slips + buy OTC FDCs. Sameeksha is EMR-agnostic, unpacks outside strips, and runs lab-gated delta triage. Eka is a Phase-2 API customer."* |
 | **"DDInter 2.0 and Medscape are free."** | *"They don't unpack `Zerodol-P` or `Telma-H`, don't track eGFR drift across visits, and don't export NABH reconciliation logs. Hospitals pay ₹4,999/mo to replace ₹16L/yr of manual Pharm.D audit labor and protect TPA/CGHS accreditation."* |
 | **"FAERS has reporting bias—you can't predict risk!"** | *"100% agree—we never claim FAERS predicts individual risk. Clinical severity comes from curated DDInter 2.0 and KDIGO/Beers rules. Real openFDA PRR/ROR/$\Omega$ is strictly a transparent secondary corroboration signal with sample counts shown."* |
 | **"What if a drug isn't in your database?"** | *"Any unmapped salt or unassessed combo explicitly returns `UNASSESSED — NOT IN DATABASE (CLINICAL JUDGMENT REQUIRED)`. We never show false safety."* |

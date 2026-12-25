@@ -36,7 +36,7 @@ from src.engine.rules import (
     SEVERITY_RANK, SYNDROME_TITLES, UNASSESSED_BANNER,
 )
 
-ENGINE_VERSION = "ladip-engine-v2.0"
+ENGINE_VERSION = "sameeksha-engine-v2.0"
 
 
 def _load_ddinter_store(injected: Any) -> tuple[Any, dict]:

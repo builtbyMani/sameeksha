@@ -1,4 +1,4 @@
-# LADIP Benchmark — Runner Contract (Manikanta) + Cases Schema (Manasa)
+# Sameeksha Benchmark — Runner Contract (Manikanta) + Cases Schema (Manasa)
 
 **Labelling, everywhere, verbatim:** *Pre-clinical reference benchmark (n=30 constructed
 cases) — not clinical validation, no patients, no outcomes.*
@@ -50,7 +50,7 @@ results from it are labelled `engine.label = "stub"`, carry the note
 Static checker = same underlying data, all unordered salt pairs, every
 Minor/Moderate/Major record shown interruptively, no delta/lab gating
 (engine field `static_alerts` / `static_alert_count`).
-LADIP = same data + FDC decomposition + delta/lab gating
+Sameeksha = same data + FDC decomposition + delta/lab gating
 (interruptive = `grouped_cards` + `duplication_alerts` + `lab_alerts`, deduped by
 alert identity — the engine reports lab/duplication alerts both as grouped cards and
 in their own lists, and one alert must count once; distinct pairs sharing a generic
@@ -162,7 +162,8 @@ fired/missed must-alerts, false interruptives, UNASSESSED returned, decompositio
 `suppressed_major_pairs`, lab-drift flip ok, `latency_ms`, failure reasons.
 Summary: `cases_passed`/`cases_failed`/`all_cases_pass`, Major-alert recall and
 all-severities must-alert recall (counts + Wilson CI), false-interruptive rate on negatives,
-alert burden LADIP vs static + reduction %, suppression safety, UNASSESSED coverage
+alert burden Sameeksha vs static (`alert_burden.sameeksha_total`;
+`ladip_total` emitted as a pre-rename compat alias) + reduction %, suppression safety, UNASSESSED coverage
 honesty, FDC decomposition accuracy, lab-drift flip accuracy, latency median/p95 +
 environment, `safety_gates_pass`, and every failure listed. Latency claims ("<15 ms")
 are allowed only if the measured p95 in this file earns them, environment stated.

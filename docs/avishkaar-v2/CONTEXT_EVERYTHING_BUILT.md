@@ -1,4 +1,4 @@
-# LADIP — Complete Context: Everything Built & Implemented
+# Sameeksha — Complete Context: Everything Built & Implemented
 
 **Date:** 23 Dec 2026 · **Team Shouryanga** — Manikanta Srigade & Manasa Patra
 **Event:** Avishkaar Season 4 Physical Track Finals, AITAM Tekkali, 24–26 Dec 2026
@@ -7,9 +7,9 @@
 
 ---
 
-## 1. What LADIP is
+## 1. What Sameeksha is
 
-> **Medscape checks one prescription. LADIP catches what happens when 3 Indian doctors don't talk.**
+> **Medscape checks one prescription. Sameeksha catches what happens when 3 Indian doctors don't talk.**
 
 A delta-first medication-safety workbench for Indian discharge reconciliation:
 unpacks Indian fixed-dose-combination (FDC) strips into salts, compares a new
@@ -167,7 +167,8 @@ quote (real only) · physical strips/props/QR/prints
 
 **Manikanta:** git-history squash/filter decision before any push · delete
 local invented FAERS DBs before demo · deploy blockers:
-`LADIP_ENABLE_LEGACY_DEMO_AUTH=false` + web type-check · travel: LB Nagar
+`SAMEEKSHA_ENABLE_LEGACY_DEMO_AUTH=false` (legacy `LADIP_*` env names
+still honoured as fallback after the 25 Dec rename) + web type-check · travel: LB Nagar
 11:30 bus 23 Dec, Vijayawada→Tekkali onward unconfirmed
 
 **Verdicts:** Manikanta scope **GO locally** · hall **NO-GO** until Manasa

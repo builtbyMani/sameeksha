@@ -1,5 +1,8 @@
-# LADIP runtime dependencies — coherent tested ranges with upper bounds
-# (audit-02 P1-8). Dev/test deps (pytest) live in requirements-dev.txt.
+# Sameeksha runtime dependencies — coherent tested ranges with upper bounds
+# (audit-02 P1-8). Dev/test deps live in requirements-dev.txt.
+# httpx is a RUNTIME dependency: src/voice/providers.py imports it for
+# Sarvam/Groq speech calls. Omitting it makes the voice router fail to
+# import on a fresh install, so /demo/voice-* routes return 404.
 # Verify after any change: clean venv install + `pip check` + full pytest.
 fastapi>=0.110,<1.0
 uvicorn>=0.28,<1.0

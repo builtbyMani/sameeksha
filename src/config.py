@@ -1,9 +1,28 @@
-"""Configuration settings and environment variables for LADIP."""
+"""Configuration settings and environment variables for Sameeksha.
+
+Env vars use the SAMEEKSHA_* prefix (renamed from LADIP). The legacy
+LADIP_* names are still honoured as a fallback — new name wins when
+both are set — so existing demo-laptop .env files keep working
+unchanged. See getenv_compat().
+"""
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
 load_dotenv()
+
+
+def getenv_compat(suffix: str, default: str = "") -> str:
+    """Read SAMEEKSHA_<suffix>, falling back to legacy LADIP_<suffix>.
+
+    Empty/whitespace-only counts as unset on both names, so a blank
+    new-name entry in a copied .env cannot mask a working legacy value.
+    """
+    value = os.getenv(f"SAMEEKSHA_{suffix}", "").strip()
+    if value:
+        return value
+    value = os.getenv(f"LADIP_{suffix}", "").strip()
+    return value if value else default
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 _data_env = os.getenv("DATA_DIR", "data").strip()
@@ -20,7 +39,7 @@ PATIENTS_DIR = DATA_DIR / "patients"
 # construct FAERSDatabase(DB_PATH) without first checking the file exists:
 # its __init__ creates the schema, which would resurrect the invented DB.
 # Env-overridable so tests can point at an absent path.
-_legacy_env = os.getenv("LADIP_LEGACY_FAERS_DB", "").strip()
+_legacy_env = getenv_compat("LEGACY_FAERS_DB")
 DB_PATH = Path(_legacy_env) if _legacy_env else DATA_DIR / "faers.db"
 
 # Legacy demo auth gate (reaudit-02 P1-4). DEPLOY BLOCKER: demo accounts
@@ -28,17 +47,18 @@ DB_PATH = Path(_legacy_env) if _legacy_env else DATA_DIR / "faers.db"
 # (IDOR by design for the local jury demo; scoping would break the
 # clinician-demo cohort workflow/tests). Default stays enabled ONLY so
 # the local demo + test suite keep working; any public deploy MUST set
-# LADIP_ENABLE_LEGACY_DEMO_AUTH=false, which 503s login + all legacy
-# patient/ingestion/simulate routes while the v2 demo stays up.
-ENABLE_LEGACY_DEMO_AUTH = os.getenv(
-    "LADIP_ENABLE_LEGACY_DEMO_AUTH", "true").strip().lower() not in (
+# SAMEEKSHA_ENABLE_LEGACY_DEMO_AUTH=false (legacy LADIP_* name also
+# honoured), which 503s login + all legacy patient/ingestion/simulate
+# routes while the v2 demo stays up.
+ENABLE_LEGACY_DEMO_AUTH = getenv_compat(
+    "ENABLE_LEGACY_DEMO_AUTH", "true").lower() not in (
         "0", "false", "no", "off")
 
 # Avishkaar v2 (Manikanta): DDInter store + engine version.
 # Env-overridable so tests/deploys can point at a built DB without code edits.
-_ddinter_env = os.getenv("LADIP_DDINTER_DB", "").strip()
+_ddinter_env = getenv_compat("DDINTER_DB")
 DDINTER_DB_PATH = Path(_ddinter_env) if _ddinter_env else DATA_DIR / "ddinter.db"
-ENGINE_VERSION = os.getenv("LADIP_ENGINE_VERSION", "2.0.0-avishkaar").strip()
+ENGINE_VERSION = getenv_compat("ENGINE_VERSION", "2.0.0-avishkaar")
 
 # CORS allowlist (audit-02 P0-3): explicit origins only, never "*" with
 # credentials. Comma-separated env override for the deployed web origin.
@@ -48,7 +68,7 @@ _DEFAULT_CORS_ORIGINS = (
 )
 CORS_ALLOW_ORIGINS = [
     origin.strip()
-    for origin in os.getenv("LADIP_CORS_ORIGINS", _DEFAULT_CORS_ORIGINS).split(",")
+    for origin in getenv_compat("CORS_ORIGINS", _DEFAULT_CORS_ORIGINS).split(",")
     if origin.strip() and origin.strip() != "*"
 ]
 

@@ -1,1 +1,1 @@
-"""Tests package for LADIP"""
+"""Tests package for Sameeksha"""

@@ -1,4 +1,4 @@
-"""Longitudinal Adverse Drug Interaction Predictor (LADIP)
+"""Sameeksha — Longitudinal Adverse Drug Interaction Predictor
 Clinical Decision Support System — Editorial Health-Tech Edition
 Powered by Bklit.UI Composable Charts & Motion.dev Spring Physics
 """
@@ -44,7 +44,7 @@ SLUG_BY_WORKFLOW = {v: k for k, v in WORKFLOW_SLUGS.items()}
 
 PAGE_META = {
     "Multi-Drug Interaction Discovery": {
-        "title": "Multi-Drug Interaction Discovery | LADIP — Temporal Pharmacovigilance",
+        "title": "Multi-Drug Interaction Discovery | Sameeksha — Temporal Pharmacovigilance",
         "description": (
             "Legacy quarantined explorer over synthetic demo patients. The Avishkaar v2 "
             "demo path is the DDInter-backed API; unknown combinations are UNASSESSED, "
@@ -52,28 +52,28 @@ PAGE_META = {
         ),
     },
     "Prospective Drug Safety Check": {
-        "title": "Prospective Drug Safety Check | LADIP — Temporal Pharmacovigilance",
+        "title": "Prospective Drug Safety Check | Sameeksha — Temporal Pharmacovigilance",
         "description": (
             "Pre-prescription clinical safety simulator evaluating candidate medications against "
             "active regimens, documented drug allergies, and organ clearance vulnerabilities."
         ),
     },
     "Patient Profile & Report Parser": {
-        "title": "Patient EHR & Clinical Report Parser | LADIP — Temporal Pharmacovigilance",
+        "title": "Patient EHR & Clinical Report Parser | Sameeksha — Temporal Pharmacovigilance",
         "description": (
             "Longitudinal electronic health record inspector and automated PDF/OCR clinical "
             "discharge summary parser for medication timeline reconstruction."
         ),
     },
     "FAERS Disproportionality Explorer": {
-        "title": "FAERS Disproportionality Explorer | LADIP — Temporal Pharmacovigilance",
+        "title": "FAERS Disproportionality Explorer | Sameeksha — Temporal Pharmacovigilance",
         "description": (
             "Interactive pharmacovigilance signal explorer for querying multi-drug combinations "
             "across 2x2 contingency tables and live openFDA co-occurrence reports."
         ),
     },
     "404": {
-        "title": "404 Page Not Found | LADIP — Temporal Pharmacovigilance",
+        "title": "404 Page Not Found | Sameeksha — Temporal Pharmacovigilance",
         "description": "The requested clinical workflow or patient cohort record could not be found.",
     },
 }
@@ -820,7 +820,7 @@ with st.sidebar:
         """<div class="brand-row" style="margin-bottom: 8px;">
 <a href="?workflow=discovery" target="_self" class="brand-link" style="text-decoration:none; color:#111827; display:inline-flex; align-items:center; gap:10px;" title="Return to Multi-Drug Interaction Discovery">
 <span class="hormn-pill-mark">(I)</span>
-<span class="brand-title">LADIP</span>
+<span class="brand-title">Sameeksha</span>
 </a>
 </div>
 <div style="font-size: 0.8rem; color: #64748B; margin-bottom: 20px;">Longitudinal Pharmacovigilance &amp; Causality Engine</div>""",
@@ -870,7 +870,7 @@ active_meta = PAGE_META.get(active_meta_key, PAGE_META[WORKFLOW_OPTIONS[0]])
 dynamic_doc_title = (
     active_meta["title"]
     if is_404_route
-    else f"{menu} — {patient.name} | LADIP Pharmacovigilance"
+    else f"{menu} — {patient.name} | Sameeksha Pharmacovigilance"
 )
 
 st.markdown(
@@ -919,7 +919,7 @@ st.html(
 # ==============================================================================
 st.markdown(
     """<div class="hormn-topbar">
-<span><b>Why LADIP?</b></span>
+<span><b>Why Sameeksha?</b></span>
 <span>Legacy explorer — synthetic demo data only</span>
 <span>Temporal Exposure Windows</span>
 <span>Synthetic demo patients</span>
@@ -930,7 +930,7 @@ st.markdown(
 <div class="brand-row" style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px; margin-bottom:18px;">
 <a href="?workflow=discovery" target="_self" class="brand-link" style="text-decoration:none; color:#111827; display:inline-flex; align-items:center; gap:10px;" title="Click to return to Multi-Drug Interaction Discovery">
 <span class="hormn-pill-mark">(I)</span>
-<span class="brand-title">LADIP</span>
+<span class="brand-title">Sameeksha</span>
 </a>
 <span style="font-size: 0.75rem; font-weight: 600; color: #111827; background: #F8FAFC; border: 1px solid #E2E8F0; padding: 6px 14px; border-radius: 9999px;">Clinical Decision Support v2.0 &rsaquo;</span>
 </div>
@@ -1935,11 +1935,11 @@ st.markdown(
 <div class="footer-grid" style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:24px; margin-bottom:20px;">
 <div>
 <a href="?workflow=discovery" target="_self" class="brand-link" style="text-decoration:none; color:#1A1A1A; display:inline-flex; align-items:center; gap:8px; margin-bottom:6px;">
-<span class="brand-title" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:1.25rem; color:#1A1A1A; text-decoration:none;">LADIP</span>
+<span class="brand-title" style="font-family:'Playfair Display',Georgia,serif; font-weight:700; font-size:1.25rem; color:#1A1A1A; text-decoration:none;">Sameeksha</span>
 <span class="brand-dot" style="display:inline-flex; align-items:center; justify-content:center; width:15px; height:15px; border-radius:50%; background-color:#D4A5E5; color:#1A1A1A; font-size:9px; font-weight:800; text-decoration:none;">✓</span>
 </a>
 <div style="font-size: 0.78rem; color: #6B6B6B; margin-top: 4px;">
-&copy; {current_year} LADIP — Longitudinal Adverse Drug Interaction Predictor. All rights reserved.
+&copy; {current_year} Sameeksha — Longitudinal Adverse Drug Interaction Predictor. All rights reserved.
 </div>
 </div>
 <div>

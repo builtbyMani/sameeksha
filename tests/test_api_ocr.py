@@ -484,7 +484,7 @@ def test_health_not_blocked_during_scan(monkeypatch):
     import httpx
     import uvicorn
 
-    monkeypatch.setenv("LADIP_OCR_WARMUP", "0")
+    monkeypatch.setenv("SAMEEKSHA_OCR_WARMUP", "0")
 
     def slow_extract(data):
         _time.sleep(2.0)
@@ -738,13 +738,13 @@ def test_prewarm_failure_health_never_ready(client, monkeypatch):
 def test_warmup_disabled_health_honest_not_warming(client, monkeypatch):
     saved = _reset_warm()
     try:
-        monkeypatch.setenv("LADIP_OCR_WARMUP", "0")
+        monkeypatch.setenv("SAMEEKSHA_OCR_WARMUP", "0")
         # Even before the startup hook runs, health is honest.
         body = client.get("/api/v1/demo/scan-health").json()
         assert body["warmup_status"] == "disabled"
         assert body["status"] == "degraded"
         assert body["warmed"] is False
-        assert "LADIP_OCR_WARMUP=0" in body["warmup_detail"]
+        assert "SAMEEKSHA_OCR_WARMUP=0" in body["warmup_detail"]
         api_ocr.start_warmup_background()
         assert api_ocr._warm_state["status"] == "disabled"
         body = client.get("/api/v1/demo/scan-health").json()

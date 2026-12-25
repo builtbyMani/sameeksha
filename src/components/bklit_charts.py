@@ -892,7 +892,7 @@ export default function (component) {
 """
 
 _BKLIT_CHART_COMPONENT = st.components.v2.component(
-    "ladip_bklit_ui_chart",
+    "sameeksha_bklit_ui_chart",
     html='<div id="bklit-root"></div>',
     css=_BKLIT_CSS,
     js=_BKLIT_JS,
@@ -906,7 +906,7 @@ def _mount_bklit_component(**kwargs: Any):
         return _BKLIT_CHART_COMPONENT(**kwargs)
     except st.errors.StreamlitAPIException:
         _BKLIT_CHART_COMPONENT = st.components.v2.component(
-            "ladip_bklit_ui_chart",
+            "sameeksha_bklit_ui_chart",
             html='<div id="bklit-root"></div>',
             css=_BKLIT_CSS,
             js=_BKLIT_JS,

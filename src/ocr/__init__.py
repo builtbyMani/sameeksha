@@ -1,4 +1,4 @@
-"""LADIP OCR: raw text extraction from medicine strip/box photos.
+"""Sameeksha OCR: raw text extraction from medicine strip/box photos.
 
 Public surface is :func:`extract_text`. It returns raw OCR lines only —
 brand/salt interpretation lives in the matching layer, and unknown or

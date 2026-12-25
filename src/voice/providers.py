@@ -10,7 +10,6 @@ from __future__ import annotations
 import asyncio
 import base64
 import hashlib
-import logging
 import os
 import re
 import time
@@ -19,64 +18,15 @@ from typing import Optional
 
 import httpx
 
-logger = logging.getLogger(__name__)
-
-
-def _env_float(name: str, default: float) -> float:
-    raw = os.environ.get(name, "").strip()
-    if not raw:
-        return default
-    try:
-        val = float(raw)
-    except ValueError:
-        return default
-    return val if val > 0 else default
-
-
-SARVAM_STT_TIMEOUT_S = _env_float("SARVAM_STT_TIMEOUT_S", 8.0)
-GROQ_STT_TIMEOUT_S = _env_float("GROQ_STT_TIMEOUT_S", 6.0)
-STT_TIMEOUT_S = _env_float("STT_TIMEOUT_S", 14.0)
-TTS_TIMEOUT_S = _env_float("TTS_TIMEOUT_S", 8.0)
+STT_TIMEOUT_S = 3.0  # total budget: Sarvam 1.8s + Groq 1.2s
+SARVAM_STT_TIMEOUT_S = 1.8
+GROQ_STT_TIMEOUT_S = 1.2
+TTS_TIMEOUT_S = 2.5
 SARVAM_STT_URL = "https://api.sarvam.ai/speech-to-text"
 SARVAM_TTS_URL = "https://api.sarvam.ai/text-to-speech"
 GROQ_STT_URL = "https://api.groq.com/openai/v1/audio/transcriptions"
 # Speaker must belong to the model (Sarvam docs): bulbul:v4-flash default.
 DEFAULT_SPEAKER = os.environ.get("SARVAM_TTS_SPEAKER", "shubh_enhi_ads")
-
-
-def _default_speaker(language: str = "en-IN") -> str:
-    """Resolve per-language default speaker from env without inventing IDs."""
-    if (language or "").lower().startswith("te"):
-        te_speaker = os.environ.get("SARVAM_TTS_SPEAKER_TE", "").strip()
-        if te_speaker:
-            return te_speaker
-    return os.environ.get("SARVAM_TTS_SPEAKER", "").strip() or DEFAULT_SPEAKER
-
-
-def _truncate_error_body(resp: httpx.Response, secret: str = "",
-                         limit: int = 240) -> str:
-    try:
-        body = resp.text or ""
-    except Exception:
-        return ""
-    body = " ".join(body.split())
-    if secret:
-        body = body.replace(secret, "[REDACTED]")
-    return body[:limit]
-
-
-def _sniff_audio_media(audio: bytes) -> str:
-    if audio.startswith(b"RIFF"):
-        return "audio/wav"
-    if audio.startswith(b"OggS"):
-        return "audio/ogg"
-    if audio.startswith(b"fLaC"):
-        return "audio/flac"
-    if audio.startswith(b"ID3"):
-        return "audio/mpeg"
-    if len(audio) > 2 and audio[0] == 0xFF and (audio[1] & 0xE0) == 0xE0:
-        return "audio/mpeg"
-    return "audio/mpeg"
 
 _client: Optional[httpx.AsyncClient] = None
 _client_lock = asyncio.Lock()
@@ -92,8 +42,7 @@ async def _get_client() -> httpx.AsyncClient:
                     limits=httpx.Limits(max_keepalive_connections=4,
                                         max_connections=8,
                                         keepalive_expiry=120.0),
-                    timeout=httpx.Timeout(
-                        STT_TIMEOUT_S, connect=min(4.0, STT_TIMEOUT_S)),
+                    timeout=httpx.Timeout(STT_TIMEOUT_S, connect=1.5),
                 )
     return _client
 
@@ -111,8 +60,6 @@ def provider_status() -> dict:
         "stt": ("sarvam" if os.environ.get("SARVAM_API_KEY")
                 else "groq" if os.environ.get("GROQ_API_KEY") else None),
         "tts": "sarvam" if os.environ.get("SARVAM_API_KEY") else None,
-        "tts_speaker_te_configured": bool(
-            os.environ.get("SARVAM_TTS_SPEAKER_TE", "").strip()),
         "fallback": "browser_web_speech",
         "tts_cache": {"entries": len(_tts_cache), "bytes": _tts_cache_bytes},
     }
@@ -134,9 +81,7 @@ async def transcribe(audio: bytes, filename: str, content_type: str,
                 files={"file": (filename, audio, content_type)},
                 data={"model": "saaras:v4", "language_code": language,
                       "mode": "transcribe"},
-                timeout=httpx.Timeout(
-                    SARVAM_STT_TIMEOUT_S,
-                    connect=min(4.0, SARVAM_STT_TIMEOUT_S)),
+                timeout=httpx.Timeout(SARVAM_STT_TIMEOUT_S, connect=0.8),
             )
             if resp.status_code == 200:
                 body = resp.json()
@@ -146,15 +91,8 @@ async def transcribe(audio: bytes, filename: str, content_type: str,
                             "language": body.get("language_code") or language,
                             "provider": "sarvam:saaras:v4",
                             "elapsed_ms": round((time.perf_counter() - started) * 1000)}
-            else:
-                logger.warning(
-                    "Sarvam STT HTTP %s: %s",
-                    resp.status_code,
-                    _truncate_error_body(resp, sarvam_key),
-                )
             errors.append(f"sarvam_http_{resp.status_code}")
         except Exception as exc:  # timeout/connect/parse -> try next
-            logger.warning("Sarvam STT failed: %s", type(exc).__name__)
             errors.append(f"sarvam_{type(exc).__name__}")
     if groq_key:
         try:
@@ -165,9 +103,7 @@ async def transcribe(audio: bytes, filename: str, content_type: str,
                 data={"model": "whisper-large-v3-turbo",
                       "language": language.split("-")[0],
                       "response_format": "json", "temperature": "0"},
-                timeout=httpx.Timeout(
-                    GROQ_STT_TIMEOUT_S,
-                    connect=min(3.5, GROQ_STT_TIMEOUT_S)),
+                timeout=httpx.Timeout(GROQ_STT_TIMEOUT_S, connect=0.6),
             )
             if resp.status_code == 200:
                 text = (resp.json().get("text") or "").strip()
@@ -175,15 +111,8 @@ async def transcribe(audio: bytes, filename: str, content_type: str,
                     return {"transcript": text, "language": language,
                             "provider": "groq:whisper-large-v3-turbo",
                             "elapsed_ms": round((time.perf_counter() - started) * 1000)}
-            else:
-                logger.warning(
-                    "Groq STT HTTP %s: %s",
-                    resp.status_code,
-                    _truncate_error_body(resp, groq_key),
-                )
             errors.append(f"groq_http_{resp.status_code}")
         except Exception as exc:
-            logger.warning("Groq STT failed: %s", type(exc).__name__)
             errors.append(f"groq_{type(exc).__name__}")
     raise ProviderUnavailable(
         "no_stt_provider" if not (sarvam_key or groq_key)
@@ -234,7 +163,7 @@ def chunk_sentences(text: str, max_chars: int = 220) -> list[str]:
 
 async def synthesize(text: str, language: str = "en-IN",
                      speaker: Optional[str] = None) -> dict:
-    speaker = speaker or _default_speaker(language)
+    speaker = speaker or DEFAULT_SPEAKER
     key = _cache_key(text, language, speaker)
     lock = await _key_lock(key)
     async with lock:  # stampede guard: one provider call per key
@@ -245,7 +174,7 @@ async def _synthesize_locked(text: str, language: str = "en-IN",
                              speaker: Optional[str] = None) -> dict:
     global _tts_cache_bytes
     started = time.perf_counter()
-    speaker = speaker or _default_speaker(language)
+    speaker = speaker or DEFAULT_SPEAKER
     key = _cache_key(text, language, speaker)
     hit = _tts_cache.get(key)
     if hit is not None:
@@ -271,18 +200,11 @@ async def _synthesize_locked(text: str, language: str = "en-IN",
             headers={"api-subscription-key": sarvam_key,
                      "Content-Type": "application/json"},
             json=payload,
-            timeout=httpx.Timeout(
-                TTS_TIMEOUT_S, connect=min(4.0, TTS_TIMEOUT_S)),
+            timeout=httpx.Timeout(TTS_TIMEOUT_S, connect=1.5),
         )
     except Exception as exc:
-        logger.warning("Sarvam TTS failed: %s", type(exc).__name__)
         raise ProviderUnavailable(f"tts_{type(exc).__name__}") from exc
     if resp.status_code != 200:
-        logger.warning(
-            "Sarvam TTS HTTP %s: %s",
-            resp.status_code,
-            _truncate_error_body(resp, sarvam_key),
-        )
         raise ProviderUnavailable(f"tts_http_{resp.status_code}")
     try:
         audios = resp.json().get("audios") or []
@@ -291,7 +213,7 @@ async def _synthesize_locked(text: str, language: str = "en-IN",
         raise ProviderUnavailable("tts_bad_response") from exc
     if not audio:
         raise ProviderUnavailable("tts_empty_audio")
-    media = _sniff_audio_media(audio)
+    media = "audio/mpeg"
     old_entry = _tts_cache.get(key)
     if old_entry is not None:
         _tts_cache_bytes -= len(old_entry[0])

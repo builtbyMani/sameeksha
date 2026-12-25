@@ -1,4 +1,4 @@
-"""Automated test suite for LADIP FastAPI REST endpoints."""
+"""Automated test suite for Sameeksha FastAPI REST endpoints."""
 import pytest
 from fastapi.testclient import TestClient
 from src.api import app
@@ -78,7 +78,7 @@ def test_root_and_favicon_endpoints():
 
     res_html = client.get("/", headers={"Accept": "text/html"})
     assert res_html.status_code == 200
-    assert "<title>LADIP" in res_html.text
+    assert "<title>Sameeksha" in res_html.text
     assert 'meta name="description"' in res_html.text
 
     res_ico = client.get("/favicon.ico")
@@ -91,7 +91,7 @@ def test_root_and_favicon_endpoints():
 def test_custom_404_html_and_json():
     res_html_404 = client.get("/unknown-clinical-route", headers={"Accept": "text/html"})
     assert res_html_404.status_code == 404
-    assert "404 Page Not Found | LADIP" in res_html_404.text
+    assert "404 Page Not Found | Sameeksha" in res_html_404.text
     assert "Clinical Endpoint or Page Not Found" in res_html_404.text
 
     res_api_404 = client.get("/api/v1/patients/PT_NONEXISTENT_999")
@@ -423,7 +423,7 @@ def test_nextjs_web_ui_hormn_theme_and_taste_skill_compliance():
     assert "@phosphor-icons/react" in pkg["dependencies"]
 
     # Verify HORMN reference theme colors, Outfit/Jakarta/JetBrains Mono fonts, and all 4 workflows
-    workspace_tsx = (web_dir / "src" / "components" / "LadipWorkspace.tsx").read_text(encoding="utf-8")
+    workspace_tsx = (web_dir / "src" / "components" / "SameekshaWorkspace.tsx").read_text(encoding="utf-8")
     globals_css = (web_dir / "src" / "app" / "globals.css").read_text(encoding="utf-8")
     assert "Outfit" in globals_css
     assert "Plus Jakarta Sans" in globals_css
@@ -540,7 +540,7 @@ def test_nextjs_client_fallback_extraction_and_memoized_svgs():
     api_ts = (root / "web" / "src" / "lib" / "api.ts").read_text(encoding="utf-8")
     illustrations_tsx = (root / "web" / "src" / "components" / "HormnIllustrations.tsx").read_text(encoding="utf-8")
     charts_tsx = (root / "web" / "src" / "components" / "BklitCharts.tsx").read_text(encoding="utf-8")
-    workspace_tsx = (root / "web" / "src" / "components" / "LadipWorkspace.tsx").read_text(encoding="utf-8")
+    workspace_tsx = (root / "web" / "src" / "components" / "SameekshaWorkspace.tsx").read_text(encoding="utf-8")
 
     # Verify offline client-side extraction fallback and cohort registration
     assert "registerExtractedCohort" in api_ts
@@ -553,7 +553,7 @@ def test_nextjs_client_fallback_extraction_and_memoized_svgs():
     assert "max-h-[380px] overflow-y-auto" in charts_tsx
     assert "threshX" in charts_tsx and "threshY" in charts_tsx
 
-    # Verify popstate listener and outside-click dismissal in LadipWorkspace
+    # Verify popstate listener and outside-click dismissal in SameekshaWorkspace
     assert '"popstate"' in workspace_tsx
     assert "treatmentsDropdownRef" in workspace_tsx
 

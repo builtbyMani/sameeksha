@@ -1,4 +1,4 @@
-"""LADIP FastAPI REST Service
+"""Sameeksha FastAPI REST Service
 Clean, scalable backend architecture exposing patient profiles, longitudinal timelines,
 prospective drug checks, and prescription OCR scanning for mobile and client applications.
 """
@@ -41,10 +41,10 @@ logger = logging.getLogger(__name__)
 ASSETS_DIR = Path(__file__).resolve().parent / "assets"
 
 app = FastAPI(
-    title="LADIP Clinical Decision Support API",
+    title="Sameeksha Clinical Decision Support API",
     version="2.0.0",
     description=(
-        "Segregated REST API Backend for Longitudinal Adverse Drug Interaction Prediction (LADIP) "
+        "Segregated REST API Backend for Sameeksha (Longitudinal Adverse Drug Interaction Prediction) "
         "powering the Next.js Clinical Web Portal and Expo React Native Mobile App."
     ),
 )
@@ -144,7 +144,7 @@ def _badge_legacy(payload: dict) -> dict:
 # is NOT feasible without breaking the clinician-demo cohort workflow and
 # its tests (ramesh token legitimately reads PT_STABLE_004 alerts, lists
 # the cohort, extracts PT_CLINICAL_006). Safest gate that keeps the v2
-# demo + tests green: LADIP_ENABLE_LEGACY_DEMO_AUTH (src.config, default
+# demo + tests green: SAMEEKSHA_ENABLE_LEGACY_DEMO_AUTH (src.config, default
 # enabled for LOCAL demo only). Any public deploy MUST set it to false;
 # then login + every legacy patient/ingestion/simulate route 503s while
 # /health and POST /api/v1/demo/evaluate stay up. README note owed by
@@ -157,7 +157,7 @@ def _require_legacy_auth_enabled() -> None:
                 "code": "LEGACY_DEMO_AUTH_DISABLED",
                 "status": "UNASSESSED",
                 "detail": "Legacy demo auth/patient routes are disabled "
-                          "(LADIP_ENABLE_LEGACY_DEMO_AUTH=false). Use "
+                          "(SAMEEKSHA_ENABLE_LEGACY_DEMO_AUTH=false). Use "
                           "POST /api/v1/demo/evaluate instead.",
             },
         )
@@ -171,7 +171,7 @@ _LOGIN_MAX_FAILURES = 10
 _LOGIN_WINDOW_SECONDS = 300
 _login_failures: dict[tuple[str, str], deque] = defaultdict(deque)
 _login_lock = threading.Lock()
-_DUMMY_SALT = b"ladip-dummy-salt"  # fixed; only burns equal CPU time
+_DUMMY_SALT = b"sameeksha-dummy-salt"  # fixed; only burns equal CPU time
 
 
 def _login_rate_limited(key: tuple[str, str]) -> bool:
@@ -223,7 +223,7 @@ def require_auth(authorization: Optional[str] = Header(default=None)) -> Dict[st
 
     Demo-grade note: any valid demo account may access the demo cohort
     (clinician-demo role). Production would scope tokens per patient (RBAC).
-    Deploy gate: LADIP_ENABLE_LEGACY_DEMO_AUTH=false disables this whole
+    Deploy gate: SAMEEKSHA_ENABLE_LEGACY_DEMO_AUTH=false disables this whole
     legacy surface (see _require_legacy_auth_enabled).
     """
     _require_legacy_auth_enabled()
@@ -304,8 +304,8 @@ def _render_editorial_404_html(path: str, detail: str) -> str:
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>404 Page Not Found | LADIP — Temporal Pharmacovigilance</title>
-  <meta name="description" content="The requested clinical resource or API route could not be found on the LADIP Pharmacovigilance server." />
+  <title>404 Page Not Found | Sameeksha — Temporal Pharmacovigilance</title>
+  <meta name="description" content="The requested clinical resource or API route could not be found on the Sameeksha Pharmacovigilance server." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
   <link rel="alternate icon" href="/favicon.ico" />
   <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -373,8 +373,8 @@ def _render_editorial_404_html(path: str, detail: str) -> str:
 <body>
   <div class="wrap">
     <header>
-      <a href="/" class="logo" title="Return to LADIP Home">
-        <span class="logo-text">LADIP</span>
+      <a href="/" class="logo" title="Return to Sameeksha Home">
+        <span class="logo-text">Sameeksha</span>
         <span class="logo-dot">✓</span>
       </a>
     </header>
@@ -389,7 +389,7 @@ def _render_editorial_404_html(path: str, detail: str) -> str:
       </div>
     </main>
     <footer>
-      <span>&copy; {year} LADIP — Longitudinal Adverse Drug Interaction Predictor.</span>
+      <span>&copy; {year} Sameeksha — Longitudinal Adverse Drug Interaction Predictor.</span>
       <div>
         <a href="/api/v1/health">System Health</a>
         <a href="/api/v1/patients">Patient Registry</a>
@@ -434,9 +434,9 @@ def root_portal(request: Request):
     year = date.today().year
     payload = {
         "status": "healthy",
-        "service": "LADIP Clinical Decision Support API",
+        "service": "Sameeksha Clinical Decision Support API",
         "version": "2.0.0",
-        "copyright": f"© {year} LADIP Contributors",
+        "copyright": f"© {year} Sameeksha Contributors",
         "links": {
             "health": "/api/v1/health",
             "patients": "/api/v1/patients",
@@ -451,19 +451,19 @@ def root_portal(request: Request):
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>LADIP — Longitudinal Adverse Drug Interaction Predictor API</title>
-  <meta name="description" content="LADIP REST API and Clinical Decision Support Engine for longitudinal multi-drug pharmacovigilance." />
+  <title>Sameeksha — Longitudinal Adverse Drug Interaction Predictor API</title>
+  <meta name="description" content="Sameeksha REST API and Clinical Decision Support Engine for longitudinal multi-drug pharmacovigilance." />
   <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 </head>
 <body style="font-family: sans-serif; max-width: 720px; margin: 40px auto; padding: 0 20px; color: #1A1A1A;">
-  <h1><a href="/" style="color: #1A1A1A; text-decoration: none;">LADIP ✓</a></h1>
+  <h1><a href="/" style="color: #1A1A1A; text-decoration: none;">Sameeksha ✓</a></h1>
   <p>Longitudinal Adverse Drug Interaction Predictor — Clinical REST Service</p>
   <ul>
     <li><a href="/docs">Interactive OpenAPI Documentation (/docs)</a></li>
     <li><a href="/api/v1/health">System Health (/api/v1/health)</a></li>
     <li><a href="/api/v1/patients">Patient Cohort Registry (/api/v1/patients)</a></li>
   </ul>
-  <footer style="margin-top: 40px; color: #6B6B6B; font-size: 13px;">&copy; {year} LADIP Contributors</footer>
+  <footer style="margin-top: 40px; color: #6B6B6B; font-size: 13px;">&copy; {year} Sameeksha Contributors</footer>
 </body>
 </html>"""
         )

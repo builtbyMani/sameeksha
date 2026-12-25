@@ -342,8 +342,8 @@ def test_body_cap_and_total_name_cap(client):
 def test_degraded_badge_prominent_when_ddinter_unavailable(
         client, tmp_path, monkeypatch):
     """P1-5c: env-pointed absent DDInter DB -> top-level degraded flag,
-    evidence_status and warning; engine honours LADIP_DDINTER_DB."""
-    monkeypatch.setenv("LADIP_DDINTER_DB", str(tmp_path / "absent.db"))
+    evidence_status and warning; engine honours SAMEEKSHA_DDINTER_DB."""
+    monkeypatch.setenv("SAMEEKSHA_DDINTER_DB", str(tmp_path / "absent.db"))
     data = evaluate(client, baseline=BASELINE, additions=["Zerodol-P"],
                     labs={"egfr": 62, "age": 68})
     assert data["degraded"] is True, data

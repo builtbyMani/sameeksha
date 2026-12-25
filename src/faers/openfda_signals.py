@@ -1,4 +1,4 @@
-"""Provenance-logged openFDA (FAERS) disproportionality signals for LADIP v2.
+"""Provenance-logged openFDA (FAERS) disproportionality signals for Sameeksha v2.
 
 Scope / honesty contract (docs/avishkaar-v2/EXECUTION.md, audit 02):
 - Totals-only openFDA queries (``limit=1``, read ``meta.results.total``;

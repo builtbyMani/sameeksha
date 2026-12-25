@@ -1,4 +1,4 @@
-"""LADIP Avishkaar v2 — strip-scan OCR API (Manikanta scope).
+"""Sameeksha Avishkaar v2 — strip-scan OCR API (Manikanta scope).
 
 POST /api/v1/demo/scan-strip  (multipart)
     file          image of a medicine strip (<= 8 MB, magic-byte + dimension
@@ -22,7 +22,7 @@ FastAPI runs OCR/matching/evaluation in its threadpool; the event loop
 (health/evaluate for other judges) is never blocked by a scan. Matcher
 calls are additionally serialised behind a lock so concurrent cold scans
 cannot each rebuild the 236k-entry index; startup warmup (background
-thread, LADIP_OCR_WARMUP=0 disables) preloads OCR models + matcher index
+thread, SAMEEKSHA_OCR_WARMUP=0 disables) preloads OCR models + matcher index
 + cached lexicon stats.
 
 Safety / honesty rules:
@@ -92,7 +92,7 @@ MAX_MENTIONS_OUT = 10
 AUTO_SCORE_MIN = 92.0        # API-side defence-in-depth recheck
 AUTO_MARGIN_MIN = 8.0
 
-router = APIRouter(tags=["ladip-v2-ocr"])
+router = APIRouter(tags=["sameeksha-v2-ocr"])
 
 
 # --------------------------------------------------------------------------
@@ -283,7 +283,11 @@ def _tiny_png() -> bytes:
 
 
 def _warmup_disabled() -> bool:
-    return os.environ.get("LADIP_OCR_WARMUP", "1") == "0"
+    # SAMEEKSHA_OCR_WARMUP wins; legacy LADIP_OCR_WARMUP still honoured.
+    value = os.environ.get("SAMEEKSHA_OCR_WARMUP")
+    if value is None:
+        value = os.environ.get("LADIP_OCR_WARMUP", "1")
+    return value == "0"
 
 
 def start_warmup_background() -> None:
@@ -295,14 +299,14 @@ def start_warmup_background() -> None:
                 # (reaudit-02 P2-2). First scan pays the cold cost.
                 _warm_state.update(
                     status="disabled", warmed=False,
-                    detail="warmup disabled by LADIP_OCR_WARMUP=0; "
+                    detail="warmup disabled by SAMEEKSHA_OCR_WARMUP=0; "
                            "first scan pays cold-start cost")
         return
     with _warm_lock:
         if _warm_state["status"] != "not_started":
             return
         _warm_state["status"] = "warming"
-    threading.Thread(target=warmup_ocr, name="ladip-ocr-warmup",
+    threading.Thread(target=warmup_ocr, name="sameeksha-ocr-warmup",
                      daemon=True).start()
 
 
@@ -791,7 +795,7 @@ def scan_health() -> dict:
     if warm_status == "not_started" and _warmup_disabled():
         warm_status = "disabled"
         warm_detail = warm_detail or (
-            "warmup disabled by LADIP_OCR_WARMUP=0; "
+            "warmup disabled by SAMEEKSHA_OCR_WARMUP=0; "
             "first scan pays cold-start cost")
     degraded = (warm["matcher_provenance"] == "demo_seed_only"
                 or warm_status == "disabled"

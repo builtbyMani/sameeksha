@@ -1,4 +1,4 @@
-# LADIP Avishkaar v2 — Go / No-Go
+# Sameeksha Avishkaar v2 — Go / No-Go
 
 Date: 23 Dec 2026. Sources: re-audits 01 (clinical), 02 (data/API),
 03 (honesty) at HEAD `d4547fc`, plus fix wave 2 in progress.

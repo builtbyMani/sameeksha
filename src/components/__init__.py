@@ -1,1 +1,1 @@
-"""Custom Streamlit Components v2 for LADIP (Bklit UI Charts & Motion.dev Animations)."""
+"""Custom Streamlit Components v2 for Sameeksha (Bklit UI Charts & Motion.dev Animations)."""

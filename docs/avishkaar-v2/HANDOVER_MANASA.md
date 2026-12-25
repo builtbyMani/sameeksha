@@ -1,4 +1,4 @@
-# Handover to Manasa — LADIP Avishkaar v2 (Manikanta scope done locally)
+# Handover to Manasa — Sameeksha Avishkaar v2 (Manikanta scope done locally)
 
 Hi Manasa — Manikanta's backend/engine/API build is in this local repo
 (branch `avishkaar-v2-manikanta`, **not pushed/deployed**). Read
@@ -41,11 +41,11 @@ never unknown-equals-safe, never directive patient text, no invented scores.
 | `lib/api.ts:564` | Directive: "Stop Trimethoprim-Sulfamethoxazole and Methotrexate immediately. Initiate IV Leucovorin…" |
 | `lib/api.ts:801` | Offline fallback returns `LOW_RISK_COMPATIBLE` for unknown drugs |
 | `lib/types.ts:129` | `LOW_RISK_COMPATIBLE` in safety-status type |
-| `components/LadipWorkspace.tsx:806` | "20.7M+ FDA FAERS Reports" |
-| `components/LadipWorkspace.tsx:1568,1576` | "20.7M+" / "203x" hero stats |
-| `components/LadipWorkspace.tsx:2393` | "Temporal DTAS" display |
-| `components/LadipWorkspace.tsx:2759,2770` | `LOW_RISK_COMPATIBLE` rendering branch |
-| `components/LadipWorkspace.tsx:3702` | "Queries… against 20.7M FDA FAERS" |
+| `components/SameekshaWorkspace.tsx:806` | "20.7M+ FDA FAERS Reports" |
+| `components/SameekshaWorkspace.tsx:1568,1576` | "20.7M+" / "203x" hero stats |
+| `components/SameekshaWorkspace.tsx:2393` | "Temporal DTAS" display |
+| `components/SameekshaWorkspace.tsx:2759,2770` | `LOW_RISK_COMPATIBLE` rendering branch |
+| `components/SameekshaWorkspace.tsx:3702` | "Queries… against 20.7M FDA FAERS" |
 | `components/BklitCharts.tsx:241` | DTAS ring label |
 
 ### Mobile (`mobile/src/`)
@@ -146,7 +146,7 @@ Deck numbers come only from `benchmark_results.json`, failures shown.
 - Render tiers exactly: **auto_accept** → show matched brand + salts +
   evaluation; **verify** → candidate chips, one-tap confirm
   (`confirm_brand`), NO evaluation/cards until tapped — frame the tap as
-  the safety feature ("LADIP asks before it guesses"); **unassessed** →
+  the safety feature ("Sameeksha asks before it guesses"); **unassessed** →
   UNASSESSED banner + type-it / strip-chip fallback, never "compatible".
 - Claim wording: README OCR section verbatim-ish (179,404 brand
   variants lexicon + cited overlay, composition as-listed max-2-salts,
@@ -184,7 +184,7 @@ Deck numbers come only from `benchmark_results.json`, failures shown.
   are the on-device path.
 
 ## 6. Copy rules (locked, do not drift)
-- Baseline: **"Static checker: 5 alerts → LADIP delta-first: 0 new alerts —
+- Baseline: **"Static checker: 5 alerts → Sameeksha delta-first: 0 new alerts —
   baseline reviewed (date/labs)"** — 5 is the current computed count;
   render the live `static_alert_count`, and if data changes the count,
   the copy changes. Never "7", never "lab-cleared", never "0 alerts".

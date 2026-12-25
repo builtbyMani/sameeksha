@@ -1,4 +1,4 @@
-"""Analysis and Statistical Engines for LADIP"""
+"""Analysis and Statistical Engines for Sameeksha"""
 from .disproportionality import DisproportionalityEngine, ContingencyTableResult
 from .severity import MedDRASeverityClassifier, SeverityTier
 from .temporal import TemporalEngine, TemporalAssociationResult

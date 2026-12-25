@@ -1,4 +1,4 @@
-"""Backend-authoritative authentication for LADIP.
+"""Backend-authoritative authentication for Sameeksha.
 
 Security model (demo-grade, honest):
 - Demo account passwords are stored SERVER-SIDE as PBKDF2-HMAC-SHA256 hashes.
@@ -22,7 +22,6 @@ import hashlib
 import hmac
 import json
 import logging
-import os
 import secrets
 import sqlite3
 import time
@@ -31,21 +30,28 @@ from typing import Dict, Optional
 
 logger = logging.getLogger(__name__)
 
-from src.config import DATA_DIR
+from src.config import DATA_DIR, getenv_compat
 
 AUTH_DB_PATH = DATA_DIR / "auth.db"
 TOKEN_TTL_SECONDS = 12 * 3600
 _PBKDF2_ITERATIONS = 200_000
 
-_secret = os.environ.get("LADIP_AUTH_SECRET")
-if not _secret:
-    _secret = secrets.token_hex(32)
-    logger.warning(
-        "LADIP_AUTH_SECRET not set: using an ephemeral signing secret. "
-        "Sessions will not survive a server restart. Set LADIP_AUTH_SECRET "
-        "in the environment for stable sessions."
-    )
-AUTH_SECRET = _secret.encode("utf-8")
+def _resolve_auth_secret() -> bytes:
+    """SAMEEKSHA_AUTH_SECRET, with legacy LADIP_AUTH_SECRET fallback so a
+    demo laptop still carrying the old .env keeps stable sessions."""
+    secret = getenv_compat("AUTH_SECRET")
+    if not secret:
+        secret = secrets.token_hex(32)
+        logger.warning(
+            "SAMEEKSHA_AUTH_SECRET not set: using an ephemeral signing "
+            "secret. Sessions will not survive a server restart. Set "
+            "SAMEEKSHA_AUTH_SECRET in the environment for stable sessions "
+            "(legacy LADIP_AUTH_SECRET is also honoured)."
+        )
+    return secret.encode("utf-8")
+
+
+AUTH_SECRET = _resolve_auth_secret()
 
 SCHEMA_SQL = """
 CREATE TABLE IF NOT EXISTS demo_users (
@@ -67,7 +73,7 @@ DEMO_ACCOUNTS = [
     {
         "username": "ramesh",
         "patient_id": "PT_BLEED_001",
-        "email": "ramesh@ladip.health",
+        "email": "ramesh@sameeksha.health",
         "display_name": "Ramesh Sharma",
         "clinical_tag": "68M • AFib & Osteoarthritis",
         "medications_summary": "Warfarin 5mg (8:00 AM), Aspirin 81mg (8:00 AM), Ibuprofen 400mg (1:00 PM)",
@@ -76,7 +82,7 @@ DEMO_ACCOUNTS = [
     {
         "username": "sunita",
         "patient_id": "PT_STATIN_002",
-        "email": "sunita@ladip.health",
+        "email": "sunita@sameeksha.health",
         "display_name": "Sunita Patel",
         "clinical_tag": "62F • Dyslipidemia & Arrhythmia",
         "medications_summary": "Simvastatin 40mg (10:00 PM), Amiodarone 200mg (8:00 AM), Amlodipine 5mg (8:00 AM)",
@@ -85,7 +91,7 @@ DEMO_ACCOUNTS = [
     {
         "username": "kavitha",
         "patient_id": "PT_MTX_003",
-        "email": "kavitha@ladip.health",
+        "email": "kavitha@sameeksha.health",
         "display_name": "Kavitha Reddy",
         "clinical_tag": "54F • Rheumatoid Arthritis",
         "medications_summary": "Methotrexate 15mg (8:00 AM), Bactrim DS (8:00 AM & 7:00 PM), Naproxen 500mg (1:00 PM)",
@@ -94,7 +100,7 @@ DEMO_ACCOUNTS = [
     {
         "username": "arjun",
         "patient_id": "PT_CARDIO_005",
-        "email": "arjun@ladip.health",
+        "email": "arjun@sameeksha.health",
         "display_name": "Arjun Nair",
         "clinical_tag": "59M • Post-PCI Coronary Stent",
         "medications_summary": "Clopidogrel 75mg (8:00 AM), Omeprazole 20mg (8:00 AM), Atorvastatin 40mg (10:00 PM)",
@@ -103,7 +109,7 @@ DEMO_ACCOUNTS = [
     {
         "username": "rajesh",
         "patient_id": "PT_STABLE_004",
-        "email": "rajesh@ladip.health",
+        "email": "rajesh@sameeksha.health",
         "display_name": "Rajesh Varma",
         "clinical_tag": "71M • 2-Yr Stable Hypertension",
         "medications_summary": "Lisinopril 10mg (8:00 AM), Metformin 500mg (8:00 AM & 7:00 PM), Atorvastatin 20mg (10:00 PM)",
@@ -146,10 +152,33 @@ def _get_conn() -> sqlite3.Connection:
     return conn
 
 
+# Demo emails moved @ladip.health -> @sameeksha.health in the rename.
+# Login still accepts the legacy domain (older web/mobile builds and
+# printed demo cards carry it); stored rows are migrated on init.
+_LEGACY_EMAIL_DOMAIN = "@ladip.health"
+_EMAIL_DOMAIN = "@sameeksha.health"
+
+
+def _login_variants(clean: str) -> tuple:
+    """Username/email lookup variants incl. the legacy email domain."""
+    if clean.endswith(_EMAIL_DOMAIN):
+        return (clean, clean[: -len(_EMAIL_DOMAIN)] + _LEGACY_EMAIL_DOMAIN)
+    if clean.endswith(_LEGACY_EMAIL_DOMAIN):
+        return (clean, clean[: -len(_LEGACY_EMAIL_DOMAIN)] + _EMAIL_DOMAIN)
+    return (clean,)
+
+
 def init_auth_db() -> None:
     """Create the demo_users table and seed the demo cohort (idempotent)."""
     with _get_conn() as conn:
         conn.executescript(SCHEMA_SQL)
+        # Rename migration: pre-rename auth.db rows carry @ladip.health.
+        conn.execute(
+            "UPDATE demo_users SET email = replace(email, ?, ?) "
+            "WHERE email LIKE '%' || ?",
+            (_LEGACY_EMAIL_DOMAIN, _EMAIL_DOMAIN, _LEGACY_EMAIL_DOMAIN),
+        )
+        conn.commit()
         existing = conn.execute("SELECT COUNT(*) FROM demo_users").fetchone()[0]
         if existing == 0:
             now = time.strftime("%Y-%m-%dT%H:%M:%S")
@@ -179,11 +208,13 @@ def find_account(username_or_email: str) -> Optional[Dict]:
     clean = (username_or_email or "").strip().lower()
     if not clean:
         return None
+    variants = _login_variants(clean)
+    placeholders = ",".join("?" * len(variants))
     with _get_conn() as conn:
         row = conn.execute(
             "SELECT username, patient_id, email, display_name, clinical_tag,"
-            " medications_summary FROM demo_users WHERE username = ? OR email = ?",
-            (clean, clean),
+            f" medications_summary FROM demo_users WHERE username = ? OR email IN ({placeholders})",
+            (clean, *variants),
         ).fetchone()
         return dict(row) if row else None
 
@@ -193,12 +224,14 @@ def authenticate(username_or_email: str, password: str) -> Optional[Dict]:
     clean = (username_or_email or "").strip().lower()
     if not clean or not password:
         return None
+    variants = _login_variants(clean)
+    placeholders = ",".join("?" * len(variants))
     with _get_conn() as conn:
         row = conn.execute(
             "SELECT username, patient_id, email, display_name, clinical_tag,"
             " medications_summary, password_hash FROM demo_users"
-            " WHERE username = ? OR email = ?",
-            (clean, clean),
+            f" WHERE username = ? OR email IN ({placeholders})",
+            (clean, *variants),
         ).fetchone()
     if not row:
         return None

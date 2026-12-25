@@ -232,7 +232,7 @@ def test_concurrent_lookups_and_stats_never_corrupt(fixture_store):
 def test_default_path_honours_ddinter_env(tmp_path, monkeypatch):
     """Engine DDInterStore() must read the same DB health does (P1-5b)."""
     store = _alias_fixture(tmp_path)
-    monkeypatch.setenv("LADIP_DDINTER_DB", str(tmp_path / "ddinter.db"))
+    monkeypatch.setenv("SAMEEKSHA_DDINTER_DB", str(tmp_path / "ddinter.db"))
     monkeypatch.delenv("DATA_DIR", raising=False)
     fresh = DDInterStore()
     assert fresh.db_path == tmp_path / "ddinter.db"
@@ -242,7 +242,8 @@ def test_default_path_honours_ddinter_env(tmp_path, monkeypatch):
 
 def test_default_path_honours_data_dir_env(tmp_path, monkeypatch):
     _alias_fixture(tmp_path)
-    monkeypatch.delenv("LADIP_DDINTER_DB", raising=False)
+    monkeypatch.delenv("SAMEEKSHA_DDINTER_DB", raising=False)
+    monkeypatch.delenv("LADIP_DDINTER_DB", raising=False)  # legacy fallback
     monkeypatch.setenv("DATA_DIR", str(tmp_path))
     fresh = DDInterStore()
     assert fresh.db_path == tmp_path / "ddinter.db"

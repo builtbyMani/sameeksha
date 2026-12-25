@@ -93,12 +93,14 @@ def _default_db_path() -> Path:
     """Default DB path honouring the same env as src.config / health.
 
     reaudit-02 P1-5b: the engine constructs ``DDInterStore()`` with no
-    path while health honours ``LADIP_DDINTER_DB``/``DATA_DIR`` — the two
-    could disagree (health degraded, engine serving full DDInter, or
+    path while health honours ``SAMEEKSHA_DDINTER_DB``/``DATA_DIR`` — the
+    two could disagree (health degraded, engine serving full DDInter, or
     vice versa). Resolve env here, replicating src.config's DATA_DIR
-    rules, so engine and health always read the same file.
+    rules (incl. the legacy ``LADIP_DDINTER_DB`` fallback), so engine and
+    health always read the same file.
     """
-    env_db = os.getenv("LADIP_DDINTER_DB", "").strip()
+    env_db = (os.getenv("SAMEEKSHA_DDINTER_DB", "").strip()
+              or os.getenv("LADIP_DDINTER_DB", "").strip())
     if env_db:
         return Path(env_db)
     data_env = os.getenv("DATA_DIR", "").strip()

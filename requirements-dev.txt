@@ -1,4 +1,4 @@
 # Dev/test only — never in a production image (audit-02 P1-8).
+# httpx already comes from requirements.txt because voice needs it at runtime.
 -r requirements.txt
 pytest>=8.0,<10.0
-httpx>=0.27,<1.0

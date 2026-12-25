@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""LADIP pre-clinical reference benchmark runner.
+"""Sameeksha pre-clinical reference benchmark runner.
 
 Pre-clinical reference benchmark — not clinical validation. No patients, no outcomes.
 Deck numbers may only be cited from the benchmark_results.json this script writes.
@@ -37,7 +37,7 @@ LABELLING = (
 COMPARATOR_DEFINITION = (
     "Static = same underlying data, all unordered salt pairs, every "
     "Minor/Moderate/Major record shown interruptively, no delta/lab gating. "
-    "LADIP = same data + FDC decomposition + delta/lab gating."
+    "Sameeksha = same data + FDC decomposition + delta/lab gating."
 )
 VALID_SETS = {"published", "adversarial", "negative", "fixture"}
 CASE_ID_RE = re.compile(r"^[A-Z][A-Z0-9_-]{1,15}$")
@@ -506,7 +506,7 @@ def run_benchmark(data: dict, engine_fn: Callable, *, engine_label: str = "real"
     per_case, failures = [], []
     latencies: list[float] = []
     totals = {
-        "static": 0, "ladip": 0, "suppressed_major": 0,
+        "static": 0, "sameeksha": 0, "suppressed_major": 0,
         "recall_ok": 0, "recall_total": 0,
         "must_ok": 0, "must_total": 0,
         "neg_false": 0, "neg_total": 0,
@@ -603,7 +603,7 @@ def run_benchmark(data: dict, engine_fn: Callable, *, engine_label: str = "real"
         if suppressed:
             case_failures.append(f"suppressed Major pairs: {suppressed}")
         totals["static"] += int(static_count)
-        totals["ladip"] += len(interruptive)
+        totals["sameeksha"] += len(interruptive)
         totals["suppressed_major"] += suppressed
 
         per_case.append({
@@ -634,7 +634,7 @@ def run_benchmark(data: dict, engine_fn: Callable, *, engine_label: str = "real"
     )
     reduction = None
     if totals["static"]:
-        reduction = round(100 * (totals["static"] - totals["ladip"]) / totals["static"], 2)
+        reduction = round(100 * (totals["static"] - totals["sameeksha"]) / totals["static"], 2)
 
     return {
         "labelling": LABELLING,
@@ -664,7 +664,10 @@ def run_benchmark(data: dict, engine_fn: Callable, *, engine_label: str = "real"
             "major_recall": wilson_ci(totals["recall_ok"], totals["recall_total"]),
             "must_alert_recall": wilson_ci(totals["must_ok"], totals["must_total"]),
             "false_interruptive_rate": wilson_ci(totals["neg_false"], totals["neg_total"]),
-            "alert_burden": {"ladip_total": totals["ladip"],
+            # ladip_total kept as a compat alias of sameeksha_total
+            # (pre-rename consumers of benchmark_results.json).
+            "alert_burden": {"sameeksha_total": totals["sameeksha"],
+                             "ladip_total": totals["sameeksha"],
                              "static_total": totals["static"],
                              "reduction_pct": reduction},
             "suppression_safety_major_collapsed": totals["suppressed_major"],
@@ -768,7 +771,7 @@ def main(argv: list[str] | None = None) -> int:
     summary = results["summary"]
     print(LABELLING)
     print(f"cases: {summary['cases_passed']}/{summary['cases_total']} passed; "
-          f"alert burden LADIP {summary['alert_burden']['ladip_total']} vs "
+          f"alert burden Sameeksha {summary['alert_burden']['sameeksha_total']} vs "
           f"static {summary['alert_burden']['static_total']}; "
           f"suppressed Major {summary['suppression_safety_major_collapsed']}; "
           f"coverage {summary['coverage_honesty']}")

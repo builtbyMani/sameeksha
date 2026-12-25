@@ -1,4 +1,4 @@
-# LADIP Avishkaar v2 — Manikanta Execution Contract (local only, no push/deploy)
+# Sameeksha Avishkaar v2 — Manikanta Execution Contract (local only, no push/deploy)
 
 Scope approved 23 Dec 2026: **Manikanta-only**. Manasa owns indian_fdc_map.json (100 brands),
 benchmark_30_cases.json, Workbench UI, NABH PDF UI, deck, clinician quote, props, registration P0-0.

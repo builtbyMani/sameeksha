@@ -246,7 +246,7 @@ def test_tts_directive_and_spaced_phi_rejected(monkeypatch):
 
 
 def test_stt_timeout_budget():
-    assert providers.SARVAM_STT_TIMEOUT_S + providers.GROQ_STT_TIMEOUT_S <= providers.STT_TIMEOUT_S
+    assert providers.SARVAM_STT_TIMEOUT_S + providers.GROQ_STT_TIMEOUT_S <= 3.0
 
 
 def test_tts_cache_stampede_single_call(monkeypatch):
